@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS 加载动画合集 · UI 动效图鉴版</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0b0d14; --card:#171b26; --card2:#1d2230; --border:#2a3040;
+    --text:#e8eaf4; --muted:#8f95a9; --success:#34d399;
+    /* 技能片段颜色变量（演示配色已映射为深色主题） */
+    --accent:#6c63ff; --accent-deep:#4f46e5; --gold:#e879f9;
+    --soft:#2a3040; --line:#2a3040; --surface:#1d2230; --stage:#121622;
+    --art1:#6c63ff; --art2:#4f46e5; --art3:#a78bfa;
+    --shadow:rgba(0,0,0,.5);
+    --mono:"Cascadia Code","SF Mono",Consolas,ui-monospace,monospace;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -220px,rgba(108,99,255,.16),transparent 70%),var(--bg);
+    color:var(--text);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .header{text-align:center;padding:3rem 1.5rem 1.2rem}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:var(--gold);
+    border:1px solid rgba(232,121,249,.35);background:rgba(232,121,249,.08);
+    padding:.25rem .85rem;border-radius:999px;margin-bottom:1rem}
+  .header h1{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(120deg,var(--accent),var(--gold),#22d3ee);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.6rem}
+  .header p{color:var(--muted);font-size:.95rem;max-width:700px;margin:0 auto}
+  .header .src{color:var(--accent);font-weight:600}
+  .toolbar{max-width:1280px;margin:0 auto .6rem;padding:0 1.5rem;display:flex;flex-wrap:wrap;
+    gap:.65rem;align-items:center;justify-content:center}
+  .search{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:999px;
+    padding:.5rem 1rem;font-size:.85rem;width:210px;outline:none;font-family:inherit;transition:.2s}
+  .search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+  .chip{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:999px;
+    padding:.42rem .9rem;font-size:.78rem;cursor:pointer;font-family:inherit;transition:.2s}
+  .chip:hover{color:var(--text);border-color:var(--accent)}
+  .chip.active{background:rgba(108,99,255,.18);border-color:var(--accent);color:#fff}
+  .copy-all{background:linear-gradient(135deg,var(--accent),var(--gold));border:none;color:#fff;
+    border-radius:999px;padding:.46rem 1.05rem;font-size:.78rem;cursor:pointer;font-family:inherit;font-weight:600}
+  .source-bar{max-width:1280px;margin:0 auto 1.4rem;padding:0 1.5rem;display:flex;flex-wrap:wrap;
+    gap:.5rem;align-items:center;justify-content:center}
+  .src-label{font-size:.75rem;color:var(--muted);margin-right:.2rem}
+  .src-chip{background:transparent;border:1px dashed var(--border);color:var(--muted);border-radius:6px;
+    padding:.25rem .7rem;font-size:.72rem;cursor:pointer;font-family:inherit;transition:.2s}
+  .src-chip:hover{color:var(--text);border-color:var(--gold)}
+  .src-chip.active{border-style:solid;border-color:var(--gold);color:var(--gold);background:rgba(232,121,249,.08)}
+  .count{font-size:.75rem;color:var(--muted);width:100%;text-align:center;margin-top:.2rem}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.05rem;
+    max-width:1280px;margin:0 auto;padding:0 1.5rem 1rem}
+  @media(max-width:1120px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}.search{width:100%}}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);
+    border-radius:16px;padding:1.05rem;display:flex;flex-direction:column;align-items:center;
+    transition:transform .25s,border-color .25s,box-shadow .25s;min-height:242px}
+  .card:hover{transform:translateY(-4px);border-color:rgba(108,99,255,.7);
+    box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 0 1px rgba(108,99,255,.15)}
+  .card-head{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+  .idx{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tag{font-size:.62rem;padding:.12rem .5rem;border-radius:999px;font-family:var(--mono)}
+  .tag-skill{color:var(--gold);background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.28)}
+  .tag-extra{color:#22d3ee;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25)}
+  .preview{width:100%;height:104px;display:flex;align-items:center;justify-content:center;
+    margin-bottom:.8rem;position:relative;border-radius:10px;
+    background:var(--stage);border:1px solid rgba(255,255,255,.04);overflow:hidden}
+  .card h3{font-size:.95rem;font-weight:650;margin-bottom:.15rem;text-align:center}
+  .card h3 .en{font-size:.68rem;color:var(--muted);font-weight:400;font-family:var(--mono);margin-left:.25rem}
+  .card .desc{font-size:.73rem;color:var(--muted);text-align:center;margin-bottom:.85rem;
+    line-height:1.45;min-height:2.2em}
+  .copy-btn{margin-top:auto;width:100%;background:rgba(108,99,255,.08);border:1px solid var(--border);
+    color:var(--text);padding:.45rem .8rem;border-radius:8px;font-size:.78rem;cursor:pointer;
+    transition:.2s;font-family:inherit}
+  .copy-btn:hover{border-color:var(--accent);background:rgba(108,99,255,.18);color:#fff}
+  .copy-btn.copied{border-color:var(--success);color:var(--success);background:rgba(52,211,153,.1)}
+  .hidden{display:none !important}
+  .footer{max-width:960px;margin:0 auto;text-align:center;padding:1.5rem 1.5rem 3rem;color:var(--muted);font-size:.82rem}
+  .footer h2{color:var(--text);font-size:1.05rem;margin-bottom:.75rem}
+  .footer ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-bottom:1rem}
+  .footer li{background:var(--card);border:1px solid var(--border);padding:.3rem .8rem;border-radius:6px;font-size:.75rem}
+  .footer .credit{color:var(--muted);line-height:1.8}
+  /* 技能移植规范：减少动态效果时用 animation-play-state: paused 暂停 */
+  @media(prefers-reduced-motion:reduce){
+    .preview *,.preview *::before,.preview *::after{animation-play-state:paused !important}
+    .a-wave-circle span,.a-ripple-fill span{opacity:.45;transform:scale(.8)}
+    .a-converge span,.a-puff span{transform:translate(var(--tx),var(--ty)) scale(1);opacity:1}
+    .a-comet span,.a-rain span{opacity:1;transform:none}
+    .a-bounce-ball i{transform:none}.a-bounce-ball::after{transform:none;opacity:.6}
+    .l-ping::before,.l-ping::after{opacity:.3}
+    .card{transition:none}
+  }
+</style>
+
+<!-- ============ 技能片段 05-loading/01 骨架屏 ============ -->
+<style id="css-skeleton">/* 骨架屏 Skeleton · 05-loading/01
+HTML: <div class="l-sk-card"><div class="l-sk-top"><div class="l-av l-sk"></div><div><span class="l-t1 l-sk">　</span><span class="l-t2 l-sk">　</span></div></div><span class="l-b1 l-sk">　</span><span class="l-b2 l-sk">　</span></div> */
+.l-sk-card{width:min(84%,270px);padding:13px;background:var(--surface,#1d2230);border-radius:13px;box-shadow:0 3px 11px var(--shadow,rgba(0,0,0,.5));display:grid;gap:9px}
+.l-sk-top{display:flex;gap:11px;align-items:center}
+.l-sk{background:linear-gradient(100deg,var(--soft,#2a3040) 30%,var(--stage,#121622) 50%,var(--soft,#2a3040) 70%) 0 0/220% 100%;animation:l-sk 1.4s linear infinite;border-radius:6px;color:transparent}
+.l-av{flex:none;width:42px;height:42px;border-radius:50%}
+.l-t1{display:block;height:13px;width:110px;margin-bottom:7px}
+.l-t2{display:block;height:10px;width:70px}
+.l-b1{height:11px}.l-b2{height:11px;width:78%}
+@keyframes l-sk{from{background-position:120% 0}to{background-position:-120% 0}}</style>
+
+<!-- ============ 技能片段 05-loading/03 Spinner ============ -->
+<style id="css-spinner">/* 弧线 Spinner · 05-loading/03
+HTML: <svg class="l-spin" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" pathLength="125"/></svg> */
+.l-spin{width:52px;height:52px;animation:l-rot 1.4s linear infinite}
+.l-spin circle{fill:none;stroke:var(--accent,#6c63ff);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1 125;animation:l-dash 1.4s ease-in-out infinite}
+@keyframes l-rot{to{transform:rotate(360deg)}}
+@keyframes l-dash{0%{stroke-dasharray:1 125;stroke-dashoffset:0}50%{stroke-dasharray:90 125;stroke-dashoffset:-30}100%{stroke-dasharray:90 125;stroke-dashoffset:-125}}</style>
+
+<!-- ============ 技能片段 05-loading/04 Ring Spinner ============ -->
+<style id="css-ring-spinner">/* 圆环 Ring Spinner · 05-loading/04 */
+.l-ringc{width:54px;height:54px;border-radius:50%;border:5px solid var(--soft,#2a3040);border-top-color:var(--accent,#6c63ff);animation:l-rot .8s linear infinite}
+@keyframes l-rot{to{transform:rotate(360deg)}}</style>
+
+<!-- ============ 技能片段 05-loading/05 Conic Spinner ============ -->
+<style id="css-conic-spinner">/* 渐变光环 Conic Spinner · 05-loading/05 */
+.l-conic{width:66px;height:66px;border-radius:50%;background:conic-gradient(from 0deg,transparent,var(--gold,#e879f9) 60%,var(--accent,#6c63ff));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));
+  animation:l-rot 1s linear infinite}
+@keyframes l-rot{to{transform:rotate(360deg)}}</style>
+
+<!-- ============ 技能片段 05-loading/06 Typing Dots ============ -->
+<style id="css-typing-dots">/* 三点跳动 Typing Dots · 05-loading/06
+HTML: <div class="l-bubble"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div> */
+.l-bubble{display:flex;gap:7px;padding:13px 18px;background:var(--surface,#1d2230);border-radius:16px 16px 16px 4px;box-shadow:0 3px 10px var(--shadow,rgba(0,0,0,.5))}
+.l-bubble i{width:10px;height:10px;border-radius:50%;background:var(--accent,#6c63ff);animation:l-dot 1.2s calc(var(--i)*160ms) ease-in-out infinite}
+@keyframes l-dot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-8px);opacity:1}}</style>
+
+<!-- ============ 技能片段 05-loading/07 Ellipsis ============ -->
+<style id="css-ellipsis">/* 省略号 Ellipsis · 05-loading/07
+HTML: <div class="l-ell">加载中<b><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></b></div> */
+.l-ell{display:flex;align-items:baseline;gap:6px;font-size:19px;font-weight:600}
+.l-ell b{display:inline-flex;gap:4px}
+.l-ell b i{width:6px;height:6px;border-radius:50%;background:var(--accent,#6c63ff);animation:l-ell .95s calc(var(--i)*160ms) ease-in-out infinite}
+@keyframes l-ell{0%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-4px)}}</style>
+
+<!-- ============ 技能片段 05-loading/09 Equalizer ============ -->
+<style id="css-equalizer">/* 均衡器 Equalizer · 05-loading/09
+HTML: <div class="l-eq"><i style="--i:0"></i> … <i style="--i:4"></i></div> */
+.l-eq{display:flex;gap:6px;align-items:flex-end;height:56px}
+.l-eq i{width:8px;height:100%;border-radius:4px;background:var(--accent,#6c63ff);transform-origin:bottom;animation:l-eq 1s calc(var(--i)*120ms) ease-in-out infinite}
+@keyframes l-eq{0%,100%{transform:scaleY(.3)}50%{transform:none}}</style>
+
+<!-- ============ 技能片段 05-loading/10 Orbit ============ -->
+<style id="css-orbit">/* 轨道环绕 Orbit · 05-loading/10
+HTML: <div class="l-orb"><i></i><i></i></div> */
+.l-orb{position:relative;width:78px;height:78px;display:grid;place-items:center}
+.l-orb::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--accent,#6c63ff)}
+.l-orb i{position:absolute;border-radius:50%;border:1.5px solid var(--line,#2a3040);animation:l-rot 2.6s linear infinite}
+.l-orb i::after{content:"";position:absolute;left:50%;border-radius:50%}
+.l-orb i:nth-child(1){inset:0}
+.l-orb i:nth-child(1)::after{top:-6px;width:11px;height:11px;margin-left:-5.5px;background:var(--gold,#e879f9)}
+.l-orb i:nth-child(2){inset:15px;animation-duration:1.7s;animation-direction:reverse}
+.l-orb i:nth-child(2)::after{top:-4.5px;width:8px;height:8px;margin-left:-4px;background:var(--art3,#a78bfa)}
+@keyframes l-rot{to{transform:rotate(360deg)}}</style>
+
+<!-- ============ 技能片段 05-loading/11 Ping ============ -->
+<style id="css-ping">/* 脉冲扩散 Ping · 05-loading/11 */
+.l-ping{position:relative;width:18px;height:18px;border-radius:50%;background:var(--accent,#6c63ff);margin:26px}
+.l-ping::before,.l-ping::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent,#6c63ff);animation:l-ping 1.8s cubic-bezier(0,0,.2,1) infinite}
+.l-ping::after{animation-delay:.9s}
+@keyframes l-ping{from{transform:none;opacity:.9}to{transform:scale(4.5);opacity:0}}</style>
+
+<!-- ============ 技能片段 05-loading/12 Flip Cube ============ -->
+<style id="css-flip-cube">/* 方块翻转 Flip Cube · 05-loading/12
+HTML: <div class="l-cube-w"><div class="l-cube"><i></i><i></i></div></div> */
+.l-cube-w{perspective:240px}
+.l-cube{position:relative;width:58px;height:58px;transform-style:preserve-3d;animation:l-cube 2.1s cubic-bezier(.6,0,.4,1) infinite}
+.l-cube i{position:absolute;inset:0;border-radius:11px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(140deg,var(--art3,#a78bfa),var(--art2,#4f46e5))}
+.l-cube i:nth-child(2){transform:rotateX(180deg);background:linear-gradient(140deg,var(--art1,#6c63ff),var(--accent-deep,#4f46e5))}
+@keyframes l-cube{0%,8%{transform:none}50%,58%{transform:rotateX(180deg)}100%{transform:rotateX(360deg)}}</style>
+
+<!-- ============ 技能片段 05-loading/13 Bouncing Ball ============ -->
+<style id="css-bounce-ball">/* 弹跳球 Bouncing Ball · 05-loading/13
+HTML: <div class="l-bball" style="padding-top:44px"><i></i><b></b></div> */
+.l-bball{display:grid;justify-items:center}
+.l-bball i{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 34% 28%,var(--art3,#a78bfa),var(--art1,#6c63ff) 50%,var(--art2,#4f46e5));animation:l-bb 1.15s infinite}
+.l-bball b{width:44px;height:8px;margin-top:5px;border-radius:50%;background:var(--shadow,rgba(0,0,0,.5));animation:l-bbs 1.15s infinite}
+@keyframes l-bb{0%,100%{transform:translateY(-58px);animation-timing-function:cubic-bezier(.5,0,.9,.5)}48%{transform:none;animation-timing-function:linear}52%{transform:scale(1.18,.8);transform-origin:50% 100%;animation-timing-function:linear}56%{transform:none;animation-timing-function:cubic-bezier(.1,.5,.5,1)}}
+@keyframes l-bbs{0%,100%{transform:scale(.45);opacity:.45}50%{transform:none;opacity:1}}</style>
+
+<!-- ============ 技能片段 05-loading/14 Grid Pulse ============ -->
+<style id="css-grid-pulse">/* 九宫闪烁 Grid Pulse · 05-loading/14
+HTML: <div class="l-gd"><i style="--i:0"></i> … <i style="--i:8"></i></div> */
+.l-gd{display:grid;grid-template-columns:repeat(3,18px);gap:8px}
+.l-gd i{width:18px;height:18px;border-radius:5px;background:var(--accent,#6c63ff);animation:l-gd 1.5s calc(var(--i)*100ms) ease-in-out infinite}
+@keyframes l-gd{0%,100%{opacity:.22;transform:scale(.82)}40%{opacity:1;transform:none}}</style>
+
+<!-- ============ 技能片段 05-loading/15 Progress Bar ============ -->
+<style id="css-progress-bar">/* 进度条 Progress Bar · 05-loading/15（宽度由真实进度驱动，这里用 keyframes 演示）
+HTML: <div class="l-pg"><div class="l-pg-h"><span>上传中…</span></div><div class="l-track"><div class="l-fill"></div></div></div> */
+.l-pg{width:200px;display:grid;gap:7px}
+.l-pg-h{display:flex;justify-content:space-between;font-size:13px;color:var(--muted,#8f95a9)}
+.l-track{height:11px;border-radius:6px;background:var(--soft,#2a3040);overflow:hidden}
+.l-fill{height:100%;width:0;border-radius:6px;background:repeating-linear-gradient(-45deg,var(--accent,#6c63ff) 0 9px,var(--accent-deep,#4f46e5) 9px 18px);animation:l-fill 3s ease-in-out infinite,l-stripes 1.1s linear infinite}
+@keyframes l-fill{0%{width:0}70%,85%{width:100%}100%{width:0}}
+@keyframes l-stripes{to{background-position:25.5px 0}}</style>
+
+<!-- ============ 技能片段 05-loading/16 Circular Progress ============ -->
+<style id="css-circular-progress">/* 环形进度 Circular Progress · 05-loading/16（dashoffset 由真实进度驱动，这里用 keyframes 演示）
+HTML: <div class="l-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42"/><circle class="v" cx="50" cy="50" r="42" pathLength="1"/></svg><b>　</b></div> */
+.l-ring{position:relative;width:100px;height:100px}
+.l-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.l-ring circle{fill:none;stroke-width:9}
+.l-ring .t{stroke:var(--soft,#2a3040)}
+.l-ring .v{stroke:var(--accent,#6c63ff);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:l-circ 2.6s ease-in-out infinite}
+.l-ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--mono,monospace);color:var(--muted,#8f95a9)}
+@keyframes l-circ{0%{stroke-dashoffset:1}50%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}</style>
+
+<!-- ============ 技能片段 05-loading/17 Indeterminate ============ -->
+<style id="css-indeterminate">/* 不确定进度条 Indeterminate Progress · 05-loading/17 */
+.l-ind{width:220px;height:8px;border-radius:4px;background:var(--soft,#2a3040);overflow:hidden}
+.l-ind i{display:block;width:42%;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold,#e879f9),var(--accent,#6c63ff));animation:l-ind 1.7s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes l-ind{from{transform:translateX(-100%)}to{transform:translateX(240%)}}</style>
+
+<!-- ============ 技能片段 05-loading/18 Barber Stripes ============ -->
+<style id="css-barber-stripes">/* 斜纹滚动 Barber Stripes · 05-loading/18 */
+.l-stp{width:220px;height:42px;border-radius:10px;background:repeating-linear-gradient(45deg,var(--accent,#6c63ff) 0 8px,var(--accent-deep,#4f46e5) 8px 16px) 0 0/22.63px 22.63px;animation:l-stp .75s linear infinite}
+@keyframes l-stp{to{background-position:22.63px 0}}</style>
+
+<!-- ============ 技能片段 05-loading/19 Top Loading Bar ============ -->
+<style id="css-top-loading-bar">/* 顶部细线加载条 Top Loading Bar · 05-loading/19（原用 WAAPI 控制真实进度，这里用 keyframes 演示）
+HTML: <div class="l-page"><div class="l-topbar"></div><h4>页面加载中…</h4></div> */
+.l-page{position:relative;width:220px;height:88px;padding:22px 16px;display:grid;align-content:start;background:var(--surface,#1d2230);border-radius:10px}
+.l-topbar{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--accent,#6c63ff);transform-origin:left;box-shadow:0 0 9px var(--accent,#6c63ff);animation:l-top 2s ease-out infinite}
+.l-page h4{margin:0;font-size:14px;color:var(--muted,#8f95a9)}
+@keyframes l-top{0%{transform:scaleX(0);opacity:1}35%{transform:scaleX(.8)}85%{transform:scaleX(.88)}100%{transform:scaleX(1);opacity:0}}</style>
+
+<!-- ============ 扩展：技能图鉴未收录，按同样规范补齐 ============ -->
+<style id="css-dna">/* DNA 双螺旋（扩展） */
+.a-dna{display:flex;gap:6px;align-items:center;height:48px}
+.a-dna span{width:8px;height:8px;border-radius:50%;animation:a-dna 1.2s ease-in-out infinite}
+.a-dna span:nth-child(odd){background:var(--accent,#6c63ff)}
+.a-dna span:nth-child(even){background:var(--gold,#e879f9);animation-name:a-dna-inv}
+.a-dna span:nth-child(1),.a-dna span:nth-child(2){animation-delay:0s}
+.a-dna span:nth-child(3),.a-dna span:nth-child(4){animation-delay:.15s}
+.a-dna span:nth-child(5),.a-dna span:nth-child(6){animation-delay:.3s}
+.a-dna span:nth-child(7),.a-dna span:nth-child(8){animation-delay:.45s}
+.a-dna span:nth-child(9),.a-dna span:nth-child(10){animation-delay:.6s}
+@keyframes a-dna{0%,100%{transform:translateY(-12px) scale(.7)}50%{transform:translateY(12px) scale(1)}}
+@keyframes a-dna-inv{0%,100%{transform:translateY(12px) scale(1)}50%{transform:translateY(-12px) scale(.7)}}</style>
+
+<style id="css-wave-circle">/* 波纹圆圈（扩展） */
+.a-wave-circle{position:relative;width:48px;height:48px}
+.a-wave-circle span{position:absolute;inset:0;border:2px solid var(--accent,#6c63ff);border-radius:50%;animation:a-wave-expand 1.6s ease-out infinite;opacity:.45;transform:scale(.8)}
+.a-wave-circle span:nth-child(2){animation-delay:.4s}.a-wave-circle span:nth-child(3){animation-delay:.8s}
+@keyframes a-wave-expand{0%{transform:scale(.3);opacity:.8}100%{transform:scale(1.6);opacity:0}}</style>
+
+<style id="css-dual-ring">/* 双环反向旋转（扩展） */
+.a-dual-ring{position:relative;width:48px;height:48px}
+.a-dual-ring::before,.a-dual-ring::after{content:"";position:absolute;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#6c63ff)}
+.a-dual-ring::before{inset:0;animation:a-spin .9s linear infinite}
+.a-dual-ring::after{inset:9px;border-top-color:var(--gold,#e879f9);animation:a-spin-rev 1.3s linear infinite}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@keyframes a-spin-rev{to{transform:rotate(-360deg)}}</style>
+
+<style id="css-vortex">/* 三层漩涡（扩展）*/
+.a-vortex{position:relative;width:48px;height:48px}
+.a-vortex span{position:absolute;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#6c63ff);animation:a-spin 1s linear infinite}
+.a-vortex span:nth-child(1){inset:0}
+.a-vortex span:nth-child(2){inset:6px;border-top-color:var(--gold,#e879f9);animation-duration:.75s;animation-direction:reverse}
+.a-vortex span:nth-child(3){inset:12px;border-top-color:#22d3ee;animation-duration:1.4s}
+@keyframes a-spin{to{transform:rotate(360deg)}}</style>
+
+<style id="css-puff">/* 泡泡旋转（扩展） */
+.a-puff{position:relative;width:48px;height:48px}
+.a-puff span{position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--accent,#6c63ff);transform:translate(var(--tx),var(--ty));opacity:.9;animation:a-puff 1.2s ease-in-out infinite}
+.a-puff span:nth-child(1){--tx:-18px;--ty:-18px}
+.a-puff span:nth-child(2){--tx:0px;--ty:-24px;animation-delay:.15s}
+.a-puff span:nth-child(3){--tx:18px;--ty:-18px;animation-delay:.3s}
+.a-puff span:nth-child(4){--tx:24px;--ty:0px;animation-delay:.45s}
+.a-puff span:nth-child(5){--tx:18px;--ty:18px;animation-delay:.6s}
+.a-puff span:nth-child(6){--tx:0px;--ty:24px;animation-delay:.75s}
+.a-puff span:nth-child(7){--tx:-18px;--ty:18px;animation-delay:.9s}
+.a-puff span:nth-child(8){--tx:-24px;--ty:0px;animation-delay:1.05s}
+@keyframes a-puff{0%,100%{transform:translate(var(--tx),var(--ty)) scale(.3);opacity:.3}50%{transform:translate(var(--tx),var(--ty)) scale(1);opacity:1}}</style>
+
+<style id="css-ring-chase">/* 环形追赶（扩展） */
+.a-ring-chase{position:relative;width:48px;height:48px;animation:a-spin 1s steps(12) infinite}
+.a-ring-chase span{position:absolute;top:2px;left:21px;width:6px;height:12px;border-radius:3px;background:var(--accent,#6c63ff);transform-origin:3px 22px}
+.a-ring-chase span:nth-child(1){transform:rotate(0deg);opacity:1}.a-ring-chase span:nth-child(2){transform:rotate(30deg);opacity:.92}
+.a-ring-chase span:nth-child(3){transform:rotate(60deg);opacity:.84}.a-ring-chase span:nth-child(4){transform:rotate(90deg);opacity:.76}
+.a-ring-chase span:nth-child(5){transform:rotate(120deg);opacity:.68}.a-ring-chase span:nth-child(6){transform:rotate(150deg);opacity:.6}
+.a-ring-chase span:nth-child(7){transform:rotate(180deg);opacity:.52}.a-ring-chase span:nth-child(8){transform:rotate(210deg);opacity:.44}
+.a-ring-chase span:nth-child(9){transform:rotate(240deg);opacity:.36}.a-ring-chase span:nth-child(10){transform:rotate(270deg);opacity:.28}
+.a-ring-chase span:nth-child(11){transform:rotate(300deg);opacity:.2}.a-ring-chase span:nth-child(12){transform:rotate(330deg);opacity:.12}
+@keyframes a-spin{to{transform:rotate(360deg)}}</style>
+
+<style id="css-stack">/* 堆叠方块（扩展） */
+.a-stack{position:relative;width:44px;height:44px}
+.a-stack span{position:absolute;inset:0;border:3px solid var(--accent,#6c63ff);border-radius:6px;animation:a-stack 1.2s ease-in-out infinite}
+.a-stack span:nth-child(2){animation-delay:.2s;border-color:var(--gold,#e879f9)}
+.a-stack span:nth-child(3){animation-delay:.4s;border-color:#22d3ee}
+@keyframes a-stack{0%,100%{transform:scale(.6) rotate(0);opacity:.3}50%{transform:scale(1) rotate(45deg);opacity:1}}</style>
+
+<style id="css-heartbeat">/* 心跳呼吸（扩展） */
+.a-heartbeat{width:40px;height:40px;border-radius:50%;background:var(--accent,#6c63ff);box-shadow:0 0 18px rgba(108,99,255,.45);animation:a-heartbeat 1.2s ease-in-out infinite}
+@keyframes a-heartbeat{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.1);opacity:1}}</style>
+
+<style id="css-hourglass">/* 沙漏翻转（扩展） */
+.a-hourglass{display:flex;gap:5px;align-items:center;height:44px}
+.a-hourglass span{width:6px;height:22px;background:var(--accent,#6c63ff);border-radius:3px;animation:a-hourglass 1s ease-in-out infinite}
+.a-hourglass span:nth-child(2){animation-delay:.12s}.a-hourglass span:nth-child(3){animation-delay:.24s}
+@keyframes a-hourglass{0%{transform:scaleY(.3) rotate(0)}50%{transform:scaleY(1) rotate(180deg)}100%{transform:scaleY(.3) rotate(360deg)}}</style>
+
+<style id="css-wave-dots">/* 波浪点阵（扩展） */
+.a-wave-dots{display:flex;gap:5px;align-items:center;height:40px}
+.a-wave-dots span{width:8px;height:8px;border-radius:50%;background:var(--accent,#6c63ff);animation:a-wave-dot 1s ease-in-out infinite}
+.a-wave-dots span:nth-child(2){animation-delay:.1s}.a-wave-dots span:nth-child(3){animation-delay:.2s}
+.a-wave-dots span:nth-child(4){animation-delay:.3s}.a-wave-dots span:nth-child(5){animation-delay:.4s}
+.a-wave-dots span:nth-child(6){animation-delay:.5s}.a-wave-dots span:nth-child(7){animation-delay:.6s}
+@keyframes a-wave-dot{0%,100%{transform:translateY(6px);opacity:.45}50%{transform:translateY(-8px);opacity:1}}</style>
+
+<style id="css-ring-stretch">/* 弹性圆环（扩展） */
+.a-ring-stretch{position:relative;width:48px;height:48px;animation:a-spin 1s linear infinite}
+.a-ring-stretch span{position:absolute;inset:0;border:4px solid transparent;border-top-color:var(--accent,#6c63ff);border-radius:50%;animation:a-stretch 1s ease-in-out infinite}
+.a-ring-stretch span:nth-child(2){inset:7px;border-top-color:var(--gold,#e879f9);animation-delay:-.5s}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@keyframes a-stretch{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}</style>
+
+<style id="css-sway-bars">/* 节拍摇摆柱（扩展） */
+.a-sway-bars{display:flex;gap:5px;align-items:flex-end;height:40px}
+.a-sway-bars span{width:5px;height:30px;background:var(--accent,#6c63ff);border-radius:3px;transform-origin:bottom;animation:a-sway 1s ease-in-out infinite alternate}
+.a-sway-bars span:nth-child(2){animation-delay:.1s}.a-sway-bars span:nth-child(3){animation-delay:.2s}
+.a-sway-bars span:nth-child(4){animation-delay:.3s}.a-sway-bars span:nth-child(5){animation-delay:.4s}
+@keyframes a-sway{0%{transform:rotate(-18deg) scaleY(.8)}100%{transform:rotate(18deg) scaleY(1)}}</style>
+
+<style id="css-flower">/* 旋转花瓣（扩展） */
+.a-flower{position:relative;width:48px;height:48px;animation:a-spin 1.8s linear infinite}
+.a-flower span{position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(108,99,255,.55);top:14px;left:14px}
+.a-flower span:nth-child(1){transform:translateY(-14px)}.a-flower span:nth-child(2){transform:translateX(14px)}
+.a-flower span:nth-child(3){transform:translateY(14px)}.a-flower span:nth-child(4){transform:translateX(-14px)}
+@keyframes a-spin{to{transform:rotate(360deg)}}</style>
+
+<style id="css-converge">/* 圆点汇聚（扩展） */
+.a-converge{position:relative;width:48px;height:48px}
+.a-converge span{position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--accent,#6c63ff);transform:translate(var(--tx),var(--ty));animation:a-converge 1.2s ease-in-out infinite}
+.a-converge span:nth-child(1){--tx:-20px;--ty:-20px}.a-converge span:nth-child(2){--tx:0px;--ty:-24px;animation-delay:.1s}
+.a-converge span:nth-child(3){--tx:20px;--ty:-20px;animation-delay:.2s}.a-converge span:nth-child(4){--tx:24px;--ty:0px;animation-delay:.3s}
+.a-converge span:nth-child(5){--tx:20px;--ty:20px;animation-delay:.4s}.a-converge span:nth-child(6){--tx:0px;--ty:24px;animation-delay:.5s}
+.a-converge span:nth-child(7){--tx:-20px;--ty:20px;animation-delay:.6s}.a-converge span:nth-child(8){--tx:-24px;--ty:0px;animation-delay:.7s}
+@keyframes a-converge{0%{transform:translate(var(--tx),var(--ty));opacity:1}100%{transform:translate(0,0);opacity:.15}}</style>
+
+<style id="css-cube3d">/* 3D 立方体（扩展） */
+.a-cube3d{width:36px;height:36px;position:relative;transform-style:preserve-3d;animation:a-cube 4s linear infinite}
+.a-cube3d i{position:absolute;inset:0;border:2px solid var(--accent,#6c63ff);background:rgba(108,99,255,.12);border-radius:4px}
+.a-cube3d i:nth-child(1){transform:translateZ(18px)}.a-cube3d i:nth-child(2){transform:rotateY(90deg) translateZ(18px)}
+.a-cube3d i:nth-child(3){transform:rotateY(180deg) translateZ(18px)}.a-cube3d i:nth-child(4){transform:rotateY(-90deg) translateZ(18px)}
+@keyframes a-cube{0%{transform:rotateX(-20deg) rotateY(0)}100%{transform:rotateX(-20deg) rotateY(360deg)}}</style>
+
+<style id="css-rain">/* 方块雨（扩展） */
+.a-rain{display:flex;gap:4px;align-items:flex-end;height:44px}
+.a-rain span{width:6px;height:6px;border-radius:2px;background:var(--gold,#e879f9);opacity:.8;animation:a-rain 1.1s ease-in infinite}
+.a-rain span:nth-child(2){animation-delay:.1s}.a-rain span:nth-child(3){animation-delay:.2s}.a-rain span:nth-child(4){animation-delay:.3s}
+.a-rain span:nth-child(5){animation-delay:.4s}.a-rain span:nth-child(6){animation-delay:.5s}.a-rain span:nth-child(7){animation-delay:.6s}
+@keyframes a-rain{0%{transform:translateY(-16px);opacity:0}30%{opacity:1}100%{transform:translateY(16px);opacity:0}}</style>
+
+<style id="css-comet">/* 流星划过（扩展） */
+.a-comet{position:relative;width:64px;height:32px;overflow:hidden}
+.a-comet span{position:absolute;top:12px;left:-14px;width:10px;height:10px;border-radius:50%;background:var(--accent,#6c63ff);box-shadow:14px 0 0 -2px rgba(108,99,255,.6),28px 0 0 -4px rgba(108,99,255,.35);animation:a-comet 1.4s linear infinite;opacity:1}
+@keyframes a-comet{0%{transform:translateX(0);opacity:0}20%,80%{opacity:1}100%{transform:translateX(78px);opacity:0}}</style>
+
+<style id="css-glow-ring">/* 发光虚线环（扩展） */
+.a-glow-ring{width:44px;height:44px;border-radius:50%;border:3px dashed var(--accent,#6c63ff);box-shadow:0 0 12px rgba(108,99,255,.35),inset 0 0 12px rgba(108,99,255,.2);animation:a-spin 2s linear infinite}
+@keyframes a-spin{to{transform:rotate(360deg)}}</style>
+
+<style id="css-radar">/* 雷达扫描（扩展） */
+.a-radar{position:relative;width:52px;height:52px;border:1px solid rgba(108,99,255,.3);border-radius:50%;overflow:hidden}
+.a-radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(108,99,255,.6),transparent 70deg);animation:a-spin 1.4s linear infinite}
+.a-radar::after{content:"";position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--gold,#e879f9)}
+@keyframes a-spin{to{transform:rotate(360deg)}}</style>
+
+<style id="css-square-spin">/* 圆角方形旋转（扩展） */
+.a-square-spin{width:44px;height:44px;border:4px solid rgba(108,99,255,.2);border-top-color:var(--accent,#6c63ff);border-radius:12px;animation:a-spin 1.1s cubic-bezier(.5,.1,.5,.9) infinite}
+@keyframes a-spin{to{transform:rotate(360deg)}}</style>
+
+<style id="css-swing">/* 双点摆动（扩展） */
+.a-swing{display:flex;gap:14px;align-items:flex-end;height:44px}
+.a-swing span{width:10px;height:10px;border-radius:50%;background:var(--accent,#6c63ff);animation:a-swing 1s ease-in-out infinite alternate}
+.a-swing span:nth-child(2){animation-delay:-.5s;background:var(--gold,#e879f9)}
+@keyframes a-swing{0%{transform:translateX(-8px) scale(.7)}100%{transform:translateX(8px) scale(1.1)}}</style>
+
+<style id="css-radar-dot">/* 雷达指针（扩展） */
+.a-radar-dot{position:relative;width:48px;height:48px;border:1px solid rgba(108,99,255,.3);border-radius:50%;animation:a-spin 1s linear infinite}
+.a-radar-dot::before{content:"";position:absolute;top:50%;left:50%;width:42%;height:2px;background:linear-gradient(90deg,var(--accent,#6c63ff),transparent);transform-origin:0 50%}
+.a-radar-dot::after{content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--gold,#e879f9)}
+@keyframes a-spin{to{transform:rotate(360deg)}}</style>
+
+<style id="css-pulse-square">/* 脉冲方块（扩展） */
+.a-pulse-square{width:36px;height:36px;border:3px solid var(--accent,#6c63ff);border-radius:8px;animation:a-pulse-square 1.2s ease-in-out infinite}
+@keyframes a-pulse-square{0%,100%{transform:scale(.8) rotate(0);opacity:.5}50%{transform:scale(1.1) rotate(90deg);opacity:1}}</style>
+
+<style id="css-jump-dots">/* 跳跃圆点（扩展） */
+.a-jump-dots{display:flex;gap:10px}
+.a-jump-dots span{width:10px;height:10px;border-radius:50%;background:var(--accent,#6c63ff);animation:a-jump 1s ease-in-out infinite}
+.a-jump-dots span:nth-child(2){animation-delay:.15s;background:var(--gold,#e879f9)}
+.a-jump-dots span:nth-child(3){animation-delay:.3s;background:#22d3ee}
+@keyframes a-jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}</style>
+
+</head>
+<body>
+
+<header class="header">
+  <div class="badge">✦ 41 种 · 17 技能片段 + 24 扩展 · 纯 CSS 零依赖</div>
+  <h1>CSS 加载动画合集</h1>
+  <p>基于<span class="src">「UI 动效图鉴」05-loading</span> 片段移植：保留标本 CSS、中文名、使用场景与建议时长；技能未收录的效果按同样规范补齐为扩展。</p>
+</header>
+
+<div class="toolbar">
+  <input class="search" id="search" type="text" placeholder="搜索名称 / 描述…" aria-label="搜索动画">
+  <button class="chip active" data-cat="all">全部</button>
+  <button class="chip" data-cat="rotate">旋转</button>
+  <button class="chip" data-cat="dots">圆点网格</button>
+  <button class="chip" data-cat="bars">柱条</button>
+  <button class="chip" data-cat="effect">特效进度</button>
+  <button class="chip" data-cat="text">文字骨架</button>
+  <button class="copy-all" id="copyAll">复制全部 CSS</button>
+</div>
+<div class="source-bar">
+  <span class="src-label">素材来源</span>
+  <button class="src-chip active" data-src="all">全部</button>
+  <button class="src-chip" data-src="skill">仅技能片段（17）</button>
+  <button class="src-chip" data-src="extra">仅扩展（24）</button>
+  <div class="count" id="count">显示 41 / 41 个动画</div>
+</div>
+
+<main class="grid" id="grid">
+
+  <div class="card" data-cat="text" data-src="skill"><div class="card-head"><span class="idx">01</span><span class="tag tag-skill">05-loading/01</span></div><div class="preview"><div class="l-sk-card"><div class="l-sk-top"><div class="l-av l-sk"></div><div><span class="l-t1 l-sk">　</span><span class="l-t2 l-sk">　</span></div></div><span class="l-b1 l-sk">　</span><span class="l-b2 l-sk">　</span></div></div><h3>骨架屏<span class="en">Skeleton</span></h3><p class="desc">内容到之前先用灰块摆出版式，微光扫过，说明不是卡死。</p><button class="copy-btn" data-anim="skeleton">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="skill"><div class="card-head"><span class="idx">02</span><span class="tag tag-skill">05-loading/03</span></div><div class="preview"><svg class="l-spin" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" pathLength="125"/></svg></div><h3>弧线<span class="en">Spinner</span></h3><p class="desc">转圈的基本款，弧线由短变长再变短，圆头描边。</p><button class="copy-btn" data-anim="spinner">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="skill"><div class="card-head"><span class="idx">03</span><span class="tag tag-skill">05-loading/04</span></div><div class="preview"><div class="l-ringc"></div></div><h3>圆环<span class="en">Ring Spinner</span></h3><p class="desc">最通用的加载圈：一圈浅色轨道，一段深色在上面转。</p><button class="copy-btn" data-anim="ring-spinner">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="skill"><div class="card-head"><span class="idx">04</span><span class="tag tag-skill">05-loading/05</span></div><div class="preview"><div class="l-conic"></div></div><h3>渐变光环<span class="en">Conic Spinner</span></h3><p class="desc">圆环带一条会淡出的尾巴，高级感来自颜色渐变。</p><button class="copy-btn" data-anim="conic-spinner">复制 CSS</button></div>
+  <div class="card" data-cat="text" data-src="skill"><div class="card-head"><span class="idx">05</span><span class="tag tag-skill">05-loading/06</span></div><div class="preview"><div class="l-bubble"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div></div><h3>三点跳动<span class="en">Typing Dots</span></h3><p class="desc">对方正在回复。放在聊天气泡里，AI 对话产品几乎都用它。</p><button class="copy-btn" data-anim="typing-dots">复制 CSS</button></div>
+  <div class="card" data-cat="text" data-src="skill"><div class="card-head"><span class="idx">06</span><span class="tag tag-skill">05-loading/07</span></div><div class="preview"><div class="l-ell">加载中<b><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></b></div></div><h3>省略号<span class="en">Ellipsis</span></h3><p class="desc">放在文字后面最省事，一行字就能说明「还在加载」。</p><button class="copy-btn" data-anim="ellipsis">复制 CSS</button></div>
+  <div class="card" data-cat="bars" data-src="skill"><div class="card-head"><span class="idx">07</span><span class="tag tag-skill">05-loading/09</span></div><div class="preview"><div class="l-eq"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div></div><h3>均衡器<span class="en">Equalizer</span></h3><p class="desc">语音、音频转写的场景，几根竖条依次起伏。</p><button class="copy-btn" data-anim="equalizer">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="skill"><div class="card-head"><span class="idx">08</span><span class="tag tag-skill">05-loading/10</span></div><div class="preview"><div class="l-orb"><i></i><i></i></div></div><h3>轨道环绕<span class="en">Orbit</span></h3><p class="desc">两颗小球绕着中心反向转，适合科技感的产品。</p><button class="copy-btn" data-anim="orbit">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">09</span><span class="tag tag-skill">05-loading/11</span></div><div class="preview"><div class="l-ping"></div></div><h3>脉冲扩散<span class="en">Ping</span></h3><p class="desc">中心不动，圆圈一层层往外散，常用于「正在定位」。</p><button class="copy-btn" data-anim="ping">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">10</span><span class="tag tag-skill">05-loading/12</span></div><div class="preview"><div class="l-cube-w"><div class="l-cube"><i></i><i></i></div></div></div><h3>方块翻转<span class="en">Flip Cube</span></h3><p class="desc">一个方块上下翻面，有厚度感，比转圈更有记忆点。</p><button class="copy-btn" data-anim="flip-cube">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">11</span><span class="tag tag-skill">05-loading/13</span></div><div class="preview"><div class="l-bball" style="padding-top:44px"><i></i><b></b></div></div><h3>弹跳球<span class="en">Bouncing Ball</span></h3><p class="desc">活泼的等待动画，影子跟着变大变小，球才像真的落地。</p><button class="copy-btn" data-anim="bounce-ball">复制 CSS</button></div>
+  <div class="card" data-cat="dots" data-src="skill"><div class="card-head"><span class="idx">12</span><span class="tag tag-skill">05-loading/14</span></div><div class="preview"><div class="l-gd"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div></div><h3>九宫闪烁<span class="en">Grid Pulse</span></h3><p class="desc">九个小方块依次亮起，像一道波纹扫过。</p><button class="copy-btn" data-anim="grid-pulse">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">13</span><span class="tag tag-skill">05-loading/15</span></div><div class="preview"><div class="l-pg"><div class="l-pg-h"><span>上传中…</span></div><div class="l-track"><div class="l-fill"></div></div></div></div><h3>进度条<span class="en">Progress Bar</span></h3><p class="desc">上传大文件这种耗时的活用它，斜纹持续流动。</p><button class="copy-btn" data-anim="progress-bar">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">14</span><span class="tag tag-skill">05-loading/16</span></div><div class="preview"><div class="l-ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42"/><circle class="v" cx="50" cy="50" r="42" pathLength="1"/></svg><b>加载中</b></div></div><h3>环形进度<span class="en">Circular Progress</span></h3><p class="desc">和进度条是同一件事，但占地小，适合放在卡片里。</p><button class="copy-btn" data-anim="circular-progress">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">15</span><span class="tag tag-skill">05-loading/17</span></div><div class="preview"><div class="l-ind"><i></i></div></div><h3>不确定进度条<span class="en">Indeterminate</span></h3><p class="desc">不知道还要多久时用，一小段在轨道上来回走。</p><button class="copy-btn" data-anim="indeterminate">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">16</span><span class="tag tag-skill">05-loading/18</span></div><div class="preview"><div class="l-stp"></div></div><h3>斜纹滚动<span class="en">Barber Stripes</span></h3><p class="desc">像理发店灯柱，斜条纹一直往前走，等待时不显得卡住。</p><button class="copy-btn" data-anim="barber-stripes">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="skill"><div class="card-head"><span class="idx">17</span><span class="tag tag-skill">05-loading/19</span></div><div class="preview"><div class="l-page"><div class="l-topbar"></div><h4>页面加载中…</h4></div></div><h3>顶部细线加载条<span class="en">Top Loading Bar</span></h3><p class="desc">网页切换页面时贴着顶部走的那条线，存在感低。</p><button class="copy-btn" data-anim="top-loading-bar">复制 CSS</button></div>
+
+  <div class="card" data-cat="text" data-src="extra"><div class="card-head"><span class="idx">18</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-dna"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><h3>DNA 双螺旋</h3><p class="desc">双链交错起伏，科技与生物感兼具。</p><button class="copy-btn" data-anim="dna">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">19</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-wave-circle"><span></span><span></span><span></span></div></div><h3>波纹圆圈</h3><p class="desc">涟漪向外扩散，雷达探测般的视觉效果。</p><button class="copy-btn" data-anim="wave-circle">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">20</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-dual-ring"></div></div><h3>双环反向旋转</h3><p class="desc">内外两环反向转动，层次感更强。</p><button class="copy-btn" data-anim="dual-ring">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">21</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-vortex"><span></span><span></span><span></span></div></div><h3>三层漩涡</h3><p class="desc">三层圆环不同速度旋转，形成漩涡。</p><button class="copy-btn" data-anim="vortex">复制 CSS</button></div>
+  <div class="card" data-cat="dots" data-src="extra"><div class="card-head"><span class="idx">22</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-puff"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><h3>泡泡旋转</h3><p class="desc">八点沿圆周依次膨胀收缩。</p><button class="copy-btn" data-anim="puff">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">23</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-ring-chase"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><h3>环形追赶</h3><p class="desc">12 段渐变短柱逐格追赶旋转。</p><button class="copy-btn" data-anim="ring-chase">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">24</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-stack"><span></span><span></span><span></span></div></div><h3>堆叠方块</h3><p class="desc">三色方框缩放旋转，层层叠叠。</p><button class="copy-btn" data-anim="stack">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">25</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-heartbeat"></div></div><h3>心跳呼吸</h3><p class="desc">圆点缩放发光，模拟心脏跳动节奏。</p><button class="copy-btn" data-anim="heartbeat">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">26</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-hourglass"><span></span><span></span><span></span></div></div><h3>沙漏翻转</h3><p class="desc">三柱边翻转边伸缩，沙漏流转感。</p><button class="copy-btn" data-anim="hourglass">复制 CSS</button></div>
+  <div class="card" data-cat="dots" data-src="extra"><div class="card-head"><span class="idx">27</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-wave-dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><h3>波浪点阵</h3><p class="desc">七点依次起伏，画出正弦波轨迹。</p><button class="copy-btn" data-anim="wave-dots">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">28</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-ring-stretch"><span></span><span></span></div></div><h3>弹性圆环</h3><p class="desc">双环纵向拉伸，iOS 风格加载动画。</p><button class="copy-btn" data-anim="ring-stretch">复制 CSS</button></div>
+  <div class="card" data-cat="bars" data-src="extra"><div class="card-head"><span class="idx">29</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-sway-bars"><span></span><span></span><span></span><span></span><span></span></div></div><h3>节拍摇摆柱</h3><p class="desc">五柱以底部为轴左右摇摆。</p><button class="copy-btn" data-anim="sway-bars">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">30</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-flower"><span></span><span></span><span></span><span></span></div></div><h3>旋转花瓣</h3><p class="desc">四个圆点组成花朵缓缓转动。</p><button class="copy-btn" data-anim="flower">复制 CSS</button></div>
+  <div class="card" data-cat="dots" data-src="extra"><div class="card-head"><span class="idx">31</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-converge"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><h3>圆点汇聚</h3><p class="desc">八点从四周向中心汇聚淡出。</p><button class="copy-btn" data-anim="converge">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">32</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-cube3d"><i></i><i></i><i></i><i></i></div></div><h3>3D 立方体</h3><p class="desc">纯 CSS 3D 立方体缓慢旋转。</p><button class="copy-btn" data-anim="cube3d">复制 CSS</button></div>
+  <div class="card" data-cat="dots" data-src="extra"><div class="card-head"><span class="idx">33</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-rain"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><h3>方块雨</h3><p class="desc">小方块接连下落淡出，雨滴效果。</p><button class="copy-btn" data-anim="rain">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">34</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-comet"><span></span></div></div><h3>流星划过</h3><p class="desc">带尾迹的光点横向飞过。</p><button class="copy-btn" data-anim="comet">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">35</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-glow-ring"></div></div><h3>发光虚线环</h3><p class="desc">虚线圆环带光晕缓慢旋转。</p><button class="copy-btn" data-anim="glow-ring">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">36</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-radar"></div></div><h3>雷达扫描</h3><p class="desc">扇形扫过圆心，监测雷达既视感。</p><button class="copy-btn" data-anim="radar">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">37</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-square-spin"></div></div><h3>圆角方形旋转</h3><p class="desc">圆角方块带缓动旋转，柔和又利落。</p><button class="copy-btn" data-anim="square-spin">复制 CSS</button></div>
+  <div class="card" data-cat="dots" data-src="extra"><div class="card-head"><span class="idx">38</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-swing"><span></span><span></span></div></div><h3>双点摆动</h3><p class="desc">两颗圆点左右对摆，像钟摆一样。</p><button class="copy-btn" data-anim="swing">复制 CSS</button></div>
+  <div class="card" data-cat="rotate" data-src="extra"><div class="card-head"><span class="idx">39</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-radar-dot"></div></div><h3>雷达指针</h3><p class="desc">指针绕核心旋转，简约科技风。</p><button class="copy-btn" data-anim="radar-dot">复制 CSS</button></div>
+  <div class="card" data-cat="effect" data-src="extra"><div class="card-head"><span class="idx">40</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-pulse-square"></div></div><h3>脉冲方块</h3><p class="desc">方块缩放并旋转 90 度。</p><button class="copy-btn" data-anim="pulse-square">复制 CSS</button></div>
+  <div class="card" data-cat="dots" data-src="extra"><div class="card-head"><span class="idx">41</span><span class="tag tag-extra">扩展</span></div><div class="preview"><div class="a-jump-dots"><span></span><span></span><span></span></div></div><h3>跳跃圆点</h3><p class="desc">三色圆点依次弹跳，活泼轻快。</p><button class="copy-btn" data-anim="jump-dots">复制 CSS</button></div>
+
+</main>
+
+<footer class="footer">
+  <h2>移植说明</h2>
+  <ul>
+    <li>技能片段保留标本 CSS 与建议时长，描述取自图鉴「什么时候用」</li>
+    <li>演示配色已映射为 CSS 变量，复制后改 var(--accent) 即可换主题色</li>
+    <li>去掉 .stage / .sp / U.* 演示外壳与假数据，只留可复用效果</li>
+    <li>减少动态效果时按技能规范用 animation-play-state: paused 暂停</li>
+    <li>带 HTML 依赖的片段在复制代码顶部注释里写明结构</li>
+  </ul>
+  <p class="credit">素材来源：UI 动效图鉴（ui-motion-library）· 05-loading 加载与错误页 · 技能未收录的效果按相同规范补为扩展</p>
+</footer>
+
+<script>
+function copyText(text, cb){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(cb).catch(()=>fallbackCopy(text,cb));
+  }else{ fallbackCopy(text,cb); }
+}
+function fallbackCopy(text,cb){
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta); cb();
+}
+function styleText(key){
+  const el=document.getElementById('css-'+key);
+  return el ? el.textContent.trim() : '';
+}
+document.querySelectorAll('.copy-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    copyText(styleText(btn.dataset.anim),()=>{
+      btn.textContent='已复制 ✓'; btn.classList.add('copied');
+      clearTimeout(btn._t);
+      btn._t=setTimeout(()=>{btn.textContent='复制 CSS';btn.classList.remove('copied')},1600);
+    });
+  });
+});
+const copyAll=document.getElementById('copyAll');
+copyAll.addEventListener('click',()=>{
+  const all=[...document.querySelectorAll('style[id^="css-"]')].map(s=>s.textContent.trim()).join('\n\n');
+  copyText('/* CSS 加载动画合集 · UI 动效图鉴版 */\n\n'+all,()=>{
+    copyAll.textContent='已复制全部 ✓';
+    clearTimeout(copyAll._t);
+    copyAll._t=setTimeout(()=>copyAll.textContent='复制全部 CSS',1600);
+  });
+});
+const search=document.getElementById('search');
+const chips=[...document.querySelectorAll('.chip')];
+const srcChips=[...document.querySelectorAll('.src-chip')];
+const cards=[...document.querySelectorAll('.card')];
+const countEl=document.getElementById('count');
+let activeCat='all', activeSrc='all';
+function applyFilter(){
+  const q=search.value.trim().toLowerCase();
+  let n=0;
+  cards.forEach(card=>{
+    const catOk=activeCat==='all'||card.dataset.cat===activeCat;
+    const srcOk=activeSrc==='all'||card.dataset.src===activeSrc;
+    const textOk=!q||card.textContent.toLowerCase().includes(q);
+    const show=catOk&&srcOk&&textOk;
+    card.classList.toggle('hidden',!show);
+    if(show)n++;
+  });
+  countEl.textContent='显示 '+n+' / '+cards.length+' 个动画';
+}
+search.addEventListener('input',applyFilter);
+chips.forEach(chip=>chip.addEventListener('click',()=>{
+  chips.forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active'); activeCat=chip.dataset.cat; applyFilter();
+}));
+srcChips.forEach(chip=>chip.addEventListener('click',()=>{
+  srcChips.forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active'); activeSrc=chip.dataset.src; applyFilter();
+}));
+</script>
+</body>
+</html>

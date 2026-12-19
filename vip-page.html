@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声浪 VIP · 会员开通</title>
+<style>
+/* ── 统一设计令牌（黑金 · 高级感）──────────────────────── */
+:root{
+  --bg:#0b0d14; --bg2:#10131d; --card:#151927; --card2:#1b2133;
+  --line:#262c3f; --line2:#333b55;
+  --ink:#eef0f7; --muted:#9aa3b8; --tx3:#66708a;
+  --accent:#e8b64c; --accent2:#f5d68d; --accent-deep:#b98a2a;
+  --accent-ink:#1a1206; --ok:#34d399;
+  --shadow:rgba(0,0,0,.5);
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Code",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1c1730 0%,transparent 60%),var(--bg);color:var(--ink);font:15px/1.65 var(--sans);overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 22px 90px}
+
+/* ── 导航 ── */
+nav{display:flex;align-items:center;gap:14px;padding:20px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#c98f2f);display:grid;place-items:center;font-style:normal;color:var(--accent-ink);font-size:15px}
+nav .sp2{margin-left:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;transition:color .2s}
+nav a:hover{color:var(--accent2)}
+
+/* ── Hero ── */
+.hero{text-align:center;padding:52px 0 40px}
+.hero .badge{display:inline-block;font-size:12px;letter-spacing:3px;color:var(--accent);border:1px solid var(--accent-deep);border-radius:999px;padding:5px 16px;background:rgba(232,182,76,.06)}
+.hero h1{font-size:clamp(30px,5vw,44px);margin:18px 0 10px;font-weight:800;background:linear-gradient(120deg,#f7e6b6,var(--accent) 55%,#c99a3a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin:0;font-size:14.5px}
+.chips{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.chips span{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+
+/* ── 套餐卡（效果1：商品卡 · 悬停滑出购买按钮）── */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:10px}
+.plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .25s,box-shadow .25s}
+.plan:hover{transform:translateY(-4px);border-color:var(--accent-deep);box-shadow:0 14px 34px var(--shadow)}
+.plan .ribbon{position:absolute;left:12px;top:12px;padding:2px 10px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700}
+.plan .art{height:86px;background:
+  radial-gradient(circle at 78% 32%,rgba(255,255,255,.85) 0 7%,transparent 7.5%),
+  linear-gradient(158deg,transparent 55%,rgba(0,0,0,.28) 55.5%),
+  linear-gradient(150deg,var(--card2),#2a2340)}
+.plan.hot .art{background:
+  radial-gradient(circle at 78% 32%,rgba(255,255,255,.9) 0 7%,transparent 7.5%),
+  linear-gradient(158deg,transparent 50%,rgba(120,84,20,.55) 50.5%),
+  linear-gradient(150deg,#3a2f14,var(--accent-deep))}
+.plan .body{padding:16px 18px 18px}
+.plan h3{margin:0;font-size:17px}
+.plan .sub{font-size:12.5px;color:var(--muted);margin:3px 0 0}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.price b{font:700 26px var(--mono);color:var(--accent)}
+.price s{font-size:12.5px;color:var(--tx3)}
+.price em{font-style:normal;font-size:12px;color:var(--muted)}
+.feat{list-style:none;margin:12px 0 0;padding:0;font-size:12.5px;color:var(--muted)}
+.feat li{padding:3px 0}
+.feat li::before{content:"✦";color:var(--accent);margin-right:7px;font-size:11px}
+/* 效果1核心：购买按钮平时隐藏，悬停/聚焦时从底部滑出 */
+.buy{position:absolute;left:0;right:0;bottom:14px;margin:0 auto;width:72%;padding:10px 0;border:0;border-radius:11px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;transform:translateY(16px);opacity:0;transition:transform .28s cubic-bezier(.2,1.1,.4,1),opacity .22s}
+.plan:hover .buy,.plan:focus-within .buy{transform:none;opacity:1}
+.buy:hover{background:var(--accent2)}
+.plan .pad-b{height:52px}
+
+/* ── 进度条（效果4：条纹流光 · 宽度只涨一次）── */
+.gift{margin-top:44px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.gift h3{margin:0 0 4px;font-size:15px}
+.gift p{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.pf-bar{height:14px;border-radius:999px;background:#20263a;overflow:hidden}
+.pf-bar i{display:block;height:100%;width:0;border-radius:999px;background:repeating-linear-gradient(45deg,var(--accent-deep),var(--accent-deep) 10px,var(--accent) 10px,var(--accent) 20px);background-size:40px 40px;animation:pf-flow 1.2s linear infinite;transition:width 1.4s cubic-bezier(.2,.9,.3,1)}
+@keyframes pf-flow{to{background-position:40px 0}}
+.pf-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}
+.pf-meta b{color:var(--accent)}
+
+/* ── 兑换码（效果5：聚焦光圈）── */
+.redeem{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.fr2{flex:1;min-width:220px;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:14px;outline:none;transition:border-color .25s,box-shadow .35s}
+.fr2::placeholder{color:var(--tx3)}
+.fr2:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(232,182,76,.14),0 0 26px rgba(232,182,76,.3)}
+.btn-go{padding:13px 26px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;transition:background .2s,transform .15s}
+.btn-go:hover{background:var(--accent2)}
+.btn-go:active{transform:scale(.96)}
+
+/* ── 歌单墙（效果2：瀑布流 · 依次上浮淡入）── */
+.lib{margin-top:48px}
+.lib h2{font-size:18px;margin:0 0 4px}
+.lib .hint{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+.k-mas{columns:3;column-gap:12px}
+@media(max-width:720px){.k-mas{columns:2}}
+@media(max-width:480px){.k-mas{columns:1}}
+.k-mas div{break-inside:avoid;margin-bottom:12px;border-radius:12px;display:grid;align-content:end;padding:12px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;transition:transform .2s;animation:k-rise .5s calc(var(--i)*60ms) cubic-bezier(.2,.9,.3,1) backwards;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.k-mas div:hover{transform:scale(1.04)}
+.k-mas div small{font-weight:400;font-size:11px;opacity:.85;margin-top:2px}
+.k-mas div:nth-child(3n+1){background:linear-gradient(160deg,#46386e,#8a6ccf)}
+.k-mas div:nth-child(3n+2){background:linear-gradient(160deg,#8a5a1e,var(--accent-deep))}
+.k-mas div:nth-child(3n){background:linear-gradient(160deg,#23304d,#4a5f96)}
+@keyframes k-rise{from{opacity:0;transform:translateY(16px)}}
+
+footer{margin-top:60px;text-align:center;color:var(--tx3);font-size:12px}
+
+/* ── 效果3核心：磁吸光标环（全局跟随，靠近可交互元素吸附放大）── */
+.mr-ring{position:fixed;left:0;top:0;width:34px;height:34px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;z-index:99;transform:translate(-100px,-100px);transition:width .2s,height .2s,background .2s,opacity .3s;opacity:0}
+.mr-ring.big{width:64px;height:64px;background:rgba(232,182,76,.1)}
+body.ring-on{cursor:crosshair}
+body.ring-on .mr-ring{opacity:.9}
+
+/* ── 降级 ── */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .pf-bar i{width:80%!important}
+  .mr-ring{display:none}
+  .k-mas div{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="mr-ring" id="ring"></div>
+
+<nav class="wrap">
+  <div class="logo"><i>♪</i>声浪 VIP</div>
+  <div class="sp2"></div>
+  <a href="#plans">套餐</a><a href="#lib">专属曲库</a><a href="#redeem">兑换码</a>
+</nav>
+
+<header class="hero wrap">
+  <span class="badge">SOUNDWAVE PREMIUM</span>
+  <h1>开通声浪 VIP，听见更高一级的世界</h1>
+  <p>Hi-Res 无损音质 · 全曲库免广告 · 会员专属歌单每月更新</p>
+  <div class="chips"><span>无损音质</span><span>免广告</span><span>专属曲库</span><span>离线下载</span><span>音效引擎</span></div>
+</header>
+
+<main class="wrap">
+  <!-- 效果1：商品卡 ×3 -->
+  <section class="plans" id="plans">
+    <article class="plan">
+      <div class="art"></div>
+      <div class="body">
+        <h3>连续包月</h3><p class="sub">首月体验，随时取消</p>
+        <div class="price"><b>¥18</b><em>/月</em><s>¥25</s></div>
+        <ul class="feat"><li>全曲库畅听</li><li>标准音质升级</li></ul>
+        <div class="pad-b"></div>
+      </div>
+      <button class="buy">立即开通</button>
+    </article>
+    <article class="plan hot">
+      <span class="ribbon">最受欢迎</span>
+      <div class="art"></div>
+      <div class="body">
+        <h3>年度会员</h3><p class="sub">折合每月不到 ¥19</p>
+        <div class="price"><b>¥228</b><em>/年</em><s>¥300</s></div>
+        <ul class="feat"><li>Hi-Res 无损音质</li><li>专属歌单每月更新</li><li>音效引擎全解锁</li></ul>
+        <div class="pad-b"></div>
+      </div>
+      <button class="buy">立即开通</button>
+    </article>
+    <article class="plan">
+      <div class="art"></div>
+      <div class="body">
+        <h3>终身 VIP</h3><p class="sub">一次开通，长期有效</p>
+        <div class="price"><b>¥688</b><s>¥1280</s></div>
+        <ul class="feat"><li>全部年度权益</li><li>线下演出优先购</li><li>专属客服通道</li></ul>
+        <div class="pad-b"></div>
+      </div>
+      <button class="buy">立即开通</button>
+    </article>
+  </section>
+
+  <!-- 效果4：进度条（解锁进度，只涨一次）+ 效果5：兑换码 -->
+  <section class="gift" id="redeem">
+    <h3>🎁 新人礼包解锁中</h3>
+    <p>完成注册即自动解锁 5 项新人专属权益，当前进度：</p>
+    <div class="pf-bar"><i id="pf"></i></div>
+    <div class="pf-meta"><span>已解锁 <b>4</b> / 5 项</span><span id="pfPct">0%</span></div>
+    <div class="redeem">
+      <input class="fr2" placeholder="输入兑换码，如 SW-VIP-2026" aria-label="兑换码">
+      <button class="btn-go">兑换</button>
+    </div>
+  </section>
+
+  <!-- 效果2：瀑布流歌单墙 -->
+  <section class="lib" id="lib">
+    <h2>会员专属曲库</h2>
+    <p class="hint">每月更新 · 由资深乐评人 curated</p>
+    <div class="k-mas">
+      <div style="height:112px;--i:0">深夜 City Walk<small>32 首 · 2 小时 14 分</small></div>
+      <div style="height:78px;--i:1">经典黑胶<small>48 首 · 60-80s</small></div>
+      <div style="height:130px;--i:2">Hi-Res 试音间<small>16 首 · 无损母带</small></div>
+      <div style="height:86px;--i:3">咖啡爵士<small>27 首 · 午后 BGM</small></div>
+      <div style="height:118px;--i:4">睡眠白噪音<small>40 首 · 助眠专区</small></div>
+      <div style="height:70px;--i:5">通勤能量<small>35 首 · 128 BPM</small></div>
+      <div style="height:96px;--i:6">雨天书房<small>22 首 · 钢琴三重奏</small></div>
+      <div style="height:124px;--i:7">驾驶夜行<small>29 首 · 合成器浪潮</small></div>
+      <div style="height:82px;--i:8">晨间仪式<small>18 首 · 轻电子</small></div>
+    </div>
+  </section>
+
+  <footer>声浪音乐 · 会员服务协议 · 自动续费可随时取消</footer>
+</main>
+
+<script>
+(function(){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 效果4：进度条到页时增长一次（条纹流光由 CSS 无限循环） */
+  const pf=document.getElementById('pf'),pct=document.getElementById('pfPct');
+  if(pf&&!reduced){
+    new IntersectionObserver((es,io)=>{es.forEach(en=>{if(!en.isIntersecting)return;io.disconnect();
+      pf.style.width='80%';
+      const t0=performance.now();
+      (function tick(t){const p=Math.min(1,(t-t0)/1400);pct.textContent=Math.round(80*p)+'%';if(p<1)requestAnimationFrame(tick)})(t0);
+    })},{threshold:.4}).observe(pf);
+  }else if(pf){pct.textContent='80%'}
+
+  /* 效果3：磁吸光标环 —— 全页唯一 mousemove + 唯一 mouseover 委托（冲突协调：合并处理） */
+  const ring=document.getElementById('ring');
+  if(!reduced&&matchMedia('(pointer:fine)').matches){
+    document.body.classList.add('ring-on');
+    let x=-100,y=-100,tx=x,ty=y;
+    document.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
+    (function loop(){x+=(tx-x)*.18;y+=(ty-y)*.18;
+      ring.style.transform='translate('+(x-17)+'px,'+(y-17)+'px)';
+      requestAnimationFrame(loop)})();
+    document.addEventListener('mouseover',e=>{
+      ring.classList.toggle('big',!!e.target.closest('button,a,input,.plan,.k-mas div'))});
+    document.addEventListener('mouseleave',()=>ring.style.opacity='0');
+    document.addEventListener('mouseenter',()=>ring.style.opacity='');
+  }
+})();
+</script>
+</body>
+</html>

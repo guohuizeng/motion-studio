@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动效技术对比 · SVG 描边 / GSAP / 滚动驱动</title>
+<style>
+:root{--bg:#0e1015;--card:#1a1e28;--card2:#202532;--line:#2b3140;--line2:#384052;--tx:#e7eaf2;--tx2:#a2a9bd;--tx3:#6f778c;--teal:#38bdf8;--blue:#6c8cff;--green:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:36px 28px 60px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px;font-weight:600}
+.sub{color:var(--tx2);font-size:13px;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.chead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chip{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:600;color:#0e1015}
+.chead h2{font-size:15px;margin:0;font-weight:600}
+.chead small{color:var(--tx3);font-size:12px;margin-left:auto}
+.prev{height:270px;position:relative;background:#0a0c11;overflow:hidden}
+.cbody{padding:14px 16px;font-size:12.5px;color:var(--tx2)}
+.cbody li{margin:0 0 6px}
+.cbody b{color:var(--tx);font-weight:600}
+.tagline{margin-top:8px;font:11px ui-monospace,Consolas,monospace;color:var(--tx3)}
+
+/* ---------- 1. SVG 描边动画 ---------- */
+.ld{width:100%;height:100%;display:block;padding:20px}
+.stroke{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:1;animation:draw 3s ease-in-out infinite}
+.s1{stroke:var(--teal)}
+.s2{stroke:var(--green);animation-delay:.7s}
+.s3{stroke:var(--green);animation-delay:1.1s}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:1}38%{stroke-dashoffset:0}72%{stroke-dashoffset:0;opacity:1}84%{opacity:0}100%{stroke-dashoffset:1;opacity:0}}
+
+/* ---------- 2. GSAP 时间轴 ---------- */
+.g-stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.g-dots{display:flex;gap:10px}
+.g-dots i{width:14px;height:14px;border-radius:50%;background:var(--blue);display:block}
+.g-lines{width:210px;display:flex;flex-direction:column;gap:8px}
+.g-lines span{height:10px;border-radius:5px;background:var(--card2);display:block}
+.g-lines span:first-child{width:100%}
+.g-lines span:last-child{width:64%}
+.g-box{width:36px;height:36px;border-radius:9px;background:var(--blue);margin-top:6px}
+.g-tag{font:11px ui-monospace,Consolas,monospace;color:var(--tx3)}
+.g-err{color:var(--tx3);font-size:12px;text-align:center;padding:0 20px}
+
+/* ---------- 3. 滚动驱动 ---------- */
+.sd-scroll{height:100%;overflow-y:auto;scroll-timeline:--sd block;scrollbar-width:none;position:relative}
+.sd-scroll::-webkit-scrollbar{display:none}
+.sd-bar{position:sticky;top:0;height:3px;background:var(--card2);z-index:2}
+.sd-bar i{display:block;height:100%;background:var(--green);transform-origin:left;transform:scaleX(0);animation:grow linear;animation-timeline:--sd}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sd-hero{height:200px;display:grid;place-items:center;color:var(--tx3);font-size:13px}
+.sd-item{margin:0 20px 14px;padding:14px 16px;background:var(--card2);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--tx2);animation:rise linear both;animation-timeline:view();animation-range:entry 5% entry 65%}
+.sd-item b{color:var(--tx)}
+.sd-tail{height:60px;display:grid;place-items:center;color:var(--tx3);font-size:12px}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+.sd-no{position:absolute;inset:0;display:none;place-items:center;color:var(--tx3);font-size:12px;padding:0 24px;text-align:center}
+@supports not (animation-timeline: scroll()){
+  .sd-no{display:grid}
+  .sd-bar i,.sd-item{animation:none}
+  .sd-bar i{transform:scaleX(.4)}
+}
+
+/* ---------- 对照表 ---------- */
+table{width:100%;border-collapse:collapse;margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:12.5px}
+caption{caption-side:top;text-align:left;font-size:15px;font-weight:600;padding:0 0 12px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--card2);font-weight:600;color:var(--tx)}
+td{color:var(--tx2)}
+td:first-child{color:var(--tx);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.note{margin-top:14px;font-size:12px;color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>三种动效技术 · 各一个代表作</h1>
+  <p class="sub">同一个深色舞台，三种实现路线：纯 CSS 的 SVG 描边 / GSAP 时间轴 / CSS 滚动驱动。看动画，再翻到下面的对照表。</p>
+
+  <div class="grid">
+
+    <section class="card">
+      <div class="chead"><span class="chip" style="background:var(--teal)">纯 CSS</span><h2>SVG 描边动画</h2><small>Line Draw</small></div>
+      <div class="prev">
+        <svg class="ld" viewBox="0 0 220 130">
+          <path pathLength="1" class="stroke s1" d="M15 95 C 55 25, 85 20, 105 65 C 120 98, 150 100, 138 60 C 128 30, 170 28, 205 35"/>
+          <circle pathLength="1" class="stroke s2" cx="60" cy="42" r="20"/>
+          <path pathLength="1" class="stroke s3" d="M50 42 L 58 50 L 72 32"/>
+        </svg>
+      </div>
+      <ul class="cbody">
+        <li><b>原理</b>：stroke-dasharray 把线条切成段，dashoffset 从全长推到 0，就像一笔笔画出来。</li>
+        <li><b>关键技巧</b>：pathLength="1" 把长度归一化，不用手算路径总长。</li>
+        <li><b>适合</b>：logo 开场、签名、打勾确认、流程图讲解。</li>
+      </ul>
+      <div class="tagline">keyframes + stroke-dashoffset · 0 依赖</div>
+    </section>
+
+    <section class="card">
+      <div class="chead"><span class="chip" style="background:var(--blue)">JS 库</span><h2>GSAP 时间轴</h2><small>Timeline</small></div>
+      <div class="prev">
+        <div class="g-stage">
+          <div class="g-dots"><i></i><i></i><i></i></div>
+          <div class="g-lines"><span></span><span></span></div>
+          <div class="g-box"></div>
+          <div class="g-tag">dots stagger → lines slide → box elastic</div>
+        </div>
+        <div class="g-err" id="g-err" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center">GSAP 未能加载（需联网访问 CDN）</div>
+      </div>
+      <ul class="cbody">
+        <li><b>原理</b>：一条 timeline 串多个动画，可排序、重叠、循环；stagger 让一群元素依次进场。</li>
+        <li><b>关键技巧</b>：elastic.out 回弹缓动、负值提前量把下一段叠进上一段。</li>
+        <li><b>适合</b>：复杂编排、可中断交互、滚动叙事、数字滚动。</li>
+      </ul>
+      <div class="tagline">gsap.timeline · 1 个 CDN 脚本</div>
+    </section>
+
+    <section class="card">
+      <div class="chead"><span class="chip" style="background:var(--green)">新 CSS API</span><h2>滚动驱动动画</h2><small>Scroll-Driven</small></div>
+      <div class="prev">
+        <div class="sd-scroll">
+          <div class="sd-bar"><i></i></div>
+          <div class="sd-hero">在这个卡片里往下滚动 ↓</div>
+          <div class="sd-item"><b>顶部进度条</b>：scroll() 时间轴，进度就是滚动位置本身。</div>
+          <div class="sd-item"><b>进场动画</b>：view() 时间轴，元素进入视口时自动 rise，不写一行 JS。</div>
+          <div class="sd-item"><b>零监听</b>：不用 IntersectionObserver，动画进度由浏览器在合成器线程驱动。</div>
+          <div class="sd-item"><b>animation-range</b>：entry 5% → 65%，精确控制在滚到哪个区间时播完。</div>
+          <div class="sd-item"><b>降级</b>：不支持的环境自动切静态样式，内容仍可读。</div>
+          <div class="sd-tail">到底了 ↑</div>
+        </div>
+        <div class="sd-no">当前浏览器不支持 animation-timeline（需 Chrome 115+ / Edge / 新版 Safari），已自动降级为静态样式。</div>
+      </div>
+      <ul class="cbody">
+        <li><b>原理</b>：动画进度直接绑定滚动位置，scroll() 绑整个容器，view() 绑单个元素。</li>
+        <li><b>关键技巧</b>：animation-range 控制生效区间；命名时间轴 --sd 跨层引用。</li>
+        <li><b>适合</b>：阅读进度条、长页面滚动出场、视差、数据逐步揭示。</li>
+      </ul>
+      <div class="tagline">animation-timeline · 0 依赖 · Chrome 115+</div>
+    </section>
+  </div>
+
+  <table>
+    <caption>对照表</caption>
+    <tr><th style="width:110px">维度</th><th>SVG 描边（CSS）</th><th>GSAP</th><th>滚动驱动（CSS）</th></tr>
+    <tr><td>依赖</td><td>零依赖，内联即可</td><td>约 70KB CDN 脚本</td><td>零依赖，浏览器原生</td></tr>
+    <tr><td>驱动方式</td><td>时间驱动（自己播自己的）</td><td>代码驱动（任意编排）</td><td>滚动位置驱动</td></tr>
+    <tr><td>最强项</td><td>线条生长、图形揭示</td><td>多元素编排、回弹、可中断</td><td>进度条、滚动出场、视差</td></tr>
+    <tr><td>性能</td><td>好（transform/属性合成）</td><td>好（JS 主线程，量大需注意）</td><td>最优（合成器线程，不阻塞）</td></tr>
+    <tr><td>学习成本</td><td>低，一个属性搞定</td><td>中，要理解 timeline 思维</td><td>低，但概念较新</td></tr>
+    <tr><td>兼容性</td><td>全平台</td><td>全平台</td><td>Chrome/Edge 115+、Safari 26+，Firefox 开发中</td></tr>
+    <tr><td>典型场景</td><td>logo 开场、打勾、签名</td><td>官网首屏、交互复杂的营销页</td><td>阅读进度、长页叙事、仪表盘</td></tr>
+  </table>
+  <p class="note">三张卡片可以同屏对比：左边看"画出来"，中间看"编排出来"，右边在卡片内滚动看"滚出来"。</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+if (window.gsap) {
+  const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+  tl.from('.g-dots i', { scale: 0, stagger: 0.15, duration: 0.5, ease: 'back.out(2.5)' })
+    .from('.g-lines span', { x: -26, opacity: 0, stagger: 0.12, duration: 0.5, ease: 'power2.out' }, '-=0.2')
+    .from('.g-tag', { opacity: 0, duration: 0.3 }, '-=0.1')
+    .to('.g-box', { x: 150, rotation: 270, duration: 1.1, ease: 'elastic.out(1, 0.45)' })
+    .to('.g-box', { x: 0, rotation: 0, duration: 0.7, ease: 'power2.inOut' }, '+=0.3');
+} else {
+  document.getElementById('g-err').style.display = 'flex';
+}
+</script>
+</body>
+</html>

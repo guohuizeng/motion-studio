@@ -1,0 +1,16 @@
+# WorkBuddy 内部数据与临时文件
+.workbuddy/
+*.genie
+*.png
+
+# 依赖与构建产物
+node_modules/
+__pycache__/
+*.pyc
+
+# 临时文件
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.gh_token
