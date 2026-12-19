@@ -323,29 +323,72 @@ function darkVersion(raw){
   else out=out.replace(/(<body[^>]*>)/i,'$1'+hide);
   return out;
 }
-/* 实测效果「主体」的边界框（iframe 逻辑坐标内）。跳过 html/body 和占满视口的容器/canvas，
-   只统计真正的内容元素；长页面按视口截断。失败返回 null。 */
+/* 估算亮度（0~1）；透明返回 null */
+function bgLum(c){
+  const m=c&&c.match(/[\d.]+/g); if(!m||m.length<3) return null;
+  if(m.length>3&&parseFloat(m[3])<0.05) return null;
+  return (0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255;
+}
+/* 实测效果「主体」的边界框（iframe 逻辑坐标内）。
+   只统计真正画了东西的元素（背景 / 边框 / 直接文字 / 媒体控件）；
+   背景色与页面底色几乎无区别的暗面板不算（肉眼就是空的）；
+   纯结构性空壳容器不算；再以最大元素为种子合并相邻内容，
+   孤立的角落小元素不拖大主体；长页面按视口截断。失败返回 null。 */
 function subjectBox(doc){
   const vw=doc.documentElement.clientWidth||THUMB_W, vh=doc.documentElement.clientHeight||THUMB_H;
-  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+  let pageLum=bgLum(getComputedStyle(doc.body).backgroundColor);
+  if(pageLum===null) pageLum=bgLum(getComputedStyle(doc.documentElement).backgroundColor);
+  if(pageLum===null) pageLum=0.01;
+  const rects=[];
   doc.body.querySelectorAll('*').forEach(el=>{
     const tag=el.tagName;
     if(tag==='SCRIPT'||tag==='STYLE'||tag==='LINK'||tag==='META'||tag==='TITLE') return;
+    if(el===doc.body||el===doc.documentElement) return;
     const r=el.getBoundingClientRect();
     if(r.width<6||r.height<6) return;
-    if(el===doc.body||el===doc.documentElement) return;
-    /* 占满视口的容器不算主体（背景 / 全屏 canvas 等走兜底缩放） */
     if(r.width>=vw*.97&&r.height>=vh*.97) return;
+    const cs=getComputedStyle(el);
+    const lum=bgLum(cs.backgroundColor);
+    const hasBg=lum!==null&&Math.abs(lum-pageLum)>0.08;   /* 和底色几乎一样 = 肉眼为空 */
+    const hasImg=cs.backgroundImage&&cs.backgroundImage!=='none';  /* 渐变 / 背景图一定是有意画的 */
+    const hasBorder=parseFloat(cs.borderTopWidth)>0||parseFloat(cs.borderLeftWidth)>0;
+    const isMedia=tag==='CANVAS'||tag==='IMG'||tag==='SVG'||tag==='VIDEO'||tag==='INPUT'||tag==='BUTTON'||tag==='TEXTAREA'||tag==='SELECT';
+    const hasText=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+    if(!hasBg&&!hasImg&&!hasBorder&&!isMedia&&!hasText) return;
     const cx=Math.max(r.x,0), cy=Math.max(r.y,0);
     const cx2=Math.min(r.right,vw), cy2=Math.min(r.bottom,vh);
     if(cx2-cx<6||cy2-cy<6) return;
-    x1=Math.min(x1,cx); y1=Math.min(y1,cy); x2=Math.max(x2,cx2); y2=Math.max(y2,cy2);
+    rects.push({el,x:cx,y:cy,w:cx2-cx,h:cy2-cy,a:(cx2-cx)*(cy2-cy)});
   });
-  if(x1>=x2||y1>=y2) return null;
-  const y=Math.max(y1,0);
-  return {x:x1, y, w:Math.min(x2,vw)-x1, h:Math.min(y2,vh)-y};
+  if(!rects.length) return null;
+  /* 大面积「舞台空壳」剔除：容器面积 ≥12% 视口、但实际内容（子孙元素）只覆盖其面积 <40% 时，
+     丢弃容器本体，只保留里面的内容（解决 demo 面板把主体撑小的问题） */
+  const drop=new Set();
+  rects.forEach((r,i)=>{
+    if(r.a<vw*vh*0.12) return;
+    const desc=rects.filter(o=>o!==r&&r.el.contains(o.el));
+    if(!desc.length) return;
+    let ux1=1e9,uy1=1e9,ux2=-1e9,uy2=-1e9;
+    desc.forEach(d=>{ux1=Math.min(ux1,d.x);uy1=Math.min(uy1,d.y);ux2=Math.max(ux2,d.x+d.w);uy2=Math.max(uy2,d.y+d.h);});
+    if((ux2-ux1)*(uy2-uy1)/r.a<0.4) drop.add(i);
+  });
+  const cand=rects.filter((r,i)=>!drop.has(i));
+  const pool=cand.length?cand:rects;
+  /* 以最大元素为种子，合并相邻（±60px）或体量相近的内容；离群的角落元素忽略 */
+  pool.sort((a,b)=>b.a-a.a);
+  const seed=pool[0];
+  let x1=seed.x,y1=seed.y,x2=seed.x+seed.w,y2=seed.y+seed.h;
+  for(let i=1;i<pool.length;i++){
+    const r=pool[i];
+    const near=r.x<x2+60&&r.x+r.w>x1-60&&r.y<y2+60&&r.y+r.h>y1-60;
+    if(near||r.a>=seed.a*0.2){ x1=Math.min(x1,r.x); y1=Math.min(y1,r.y); x2=Math.max(x2,r.x+r.w); y2=Math.max(y2,r.y+r.h); }
+  }
+  x1=Math.max(x1,0); y1=Math.max(y1,0); x2=Math.min(x2,vw); y2=Math.min(y2,vh);
+  if(x2-x1<10||y2-y1<10) return null;
+  return {x:x1,y:y1,w:x2-x1,h:y2-y1};
 }
-/* 主体缩放：把实测到的效果主体放大铺满预览框并居中（这就是「小框套大框」的解法） */
+/* 主体缩放：把实测到的效果主体放大铺满预览框并居中。
+   循环动画（如 3D 翻转）不同时刻主体大小不同，保留面积最大的一帧做基准，避免缩到细条 */
 function tuneThumb(prevBox, fr){
   const w=prevBox.clientWidth||284, h=prevBox.clientHeight||150;
   let s=w/THUMB_W, tx=0, ty=(h-THUMB_H*s)/2; /* 兜底：等宽缩放 + 垂直居中 */
@@ -353,11 +396,16 @@ function tuneThumb(prevBox, fr){
     const doc=fr.contentDocument;
     if(doc&&doc.body){
       const b=subjectBox(doc);
-      if(b&&b.w>10&&b.h>10){
-        const fit=Math.min(w/b.w, h/b.h);
+      if(b){
+        const a=b.w*b.h;
+        if(!fr._thumbBox||a>=fr._thumbBox.a) fr._thumbBox={a,b};
+      }
+      const bb=fr._thumbBox&&fr._thumbBox.b;
+      if(bb){
+        const fit=Math.min(w/bb.w, h/bb.h);
         s=Math.max(0.25, Math.min(fit, 2.5));
-        tx=w/2 - s*(b.x+b.w/2);
-        ty=h/2 - s*(b.y+b.h/2);
+        tx=w/2 - s*(bb.x+bb.w/2);
+        ty=h/2 - s*(bb.y+bb.h/2);
       }
     }
   }catch(e){}
@@ -405,7 +453,10 @@ function renderPage(){
       fr.style.width=THUMB_W+'px'; fr.style.height=THUMB_H+'px';
       fr.addEventListener('load',()=>{
         const ph=en.target.querySelector('.ph'); if(ph) ph.remove();
-        requestAnimationFrame(()=>requestAnimationFrame(()=>tuneThumb(en.target,fr)));
+        const tune=()=>tuneThumb(en.target,fr);
+        requestAnimationFrame(()=>requestAnimationFrame(tune));
+        setTimeout(tune,700);   /* 入场动画稳一下再复测 */
+        setTimeout(tune,1800);
       },{once:true});
       fr.srcdoc=darkVersion(it.code);
       const ph=en.target.querySelector('.ph');
