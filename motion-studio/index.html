@@ -345,14 +345,30 @@ function darkVersion(raw){
   else out=out.replace(/(<body[^>]*>)/i,'$1'+hide);
   return out;
 }
-/* 预览 = 1:1 原尺寸自然渲染：iframe 视口与预览框等大，内容自身居中。
-   不做缩放、不做主体检测——效果长什么样就显示什么样；要看完整版点右上角放大。 */
+/* 预览 = 1:1 原尺寸自然渲染：不缩放、不做主体检测。
+   纵向对中：iframe 高度取内容真实高度（≥预览框），再整体上移，
+   让效果的纵向中心对准预览框中心——解决「上面留空、下面被裁」；
+   要看完整版点右上角放大。 */
 function sizeFrame(prevBox){
   const fr=prevBox.querySelector('iframe'); if(!fr) return;
   fr.style.width=prevBox.clientWidth+'px';
   fr.style.height=prevBox.clientHeight+'px';
 }
-window.addEventListener('resize',()=>document.querySelectorAll('.prev').forEach(sizeFrame));
+function centerFrame(prevBox,fr){
+  try{
+    const doc=fr.contentDocument; if(!doc||!doc.body) return;
+    const ph=prevBox.clientHeight||180;
+    const h=Math.max(ph, doc.body.scrollHeight, doc.documentElement.scrollHeight);
+    if(h>ph+4){
+      fr.style.height=h+'px';
+      fr.style.transform='translateY(-'+((h-ph)/2)+'px)';
+    }else{
+      fr.style.height=ph+'px'; fr.style.transform='';
+    }
+  }catch(e){}
+}
+function fitAll(){ document.querySelectorAll('.prev').forEach(p=>{ const f=p.querySelector('iframe'); if(f&&f.dataset.loaded){ sizeFrame(p); centerFrame(p,f); } }); }
+window.addEventListener('resize',fitAll);
 let gridIO=null;
 function getFiltered(){
   const q=state.q, cat=state.cat;
@@ -391,9 +407,12 @@ function renderPage(){
       const fr=en.target.querySelector('iframe'); if(!fr||fr.dataset.loaded) return;
       fr.dataset.loaded='1';
       const it=list[start+ +en.target.dataset.row];
-      sizeFrame(en.target);
+      const prev=en.target.querySelector('.prev');
+      sizeFrame(prev);
       fr.addEventListener('load',()=>{
-        const ph=en.target.querySelector('.ph'); if(ph) ph.remove();
+        const ph=prev.querySelector('.ph'); if(ph) ph.remove();
+        centerFrame(prev,fr);
+        setTimeout(()=>centerFrame(prev,fr),1000); /* 内容late增长（打字机等）再校一次 */
       },{once:true});
       fr.srcdoc=darkVersion(it.code);
       const ph=en.target.querySelector('.ph');
