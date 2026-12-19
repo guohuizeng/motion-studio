@@ -146,6 +146,50 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
 #workModal{position:fixed;inset:0;background:rgba(8,10,16,.8);backdrop-filter:blur(5px);display:none;place-items:center;z-index:75;padding:20px}
 #workModal.show{display:grid}
 
+/* ── 改造我的网页 ── */
+#remixBtn{width:100%;padding:11px;border-radius:12px;font-size:14px;font-weight:600;background:var(--panel2);color:var(--ink);border:1px solid var(--line);cursor:pointer;margin-bottom:10px;transition:all .15s}
+#remixBtn:hover{border-color:var(--accent);color:var(--accent)}
+#remixModal{position:fixed;inset:0;background:rgba(8,10,16,.82);backdrop-filter:blur(5px);display:none;place-items:center;z-index:60;padding:22px}
+#remixModal.show{display:grid}
+.remixbox{width:min(1180px,96vw);height:min(840px,93vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.remixhead{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);flex:none}
+.remixhead b{font-size:15px}
+.remixhead .rsub{flex:1;color:var(--dim);font-size:12px}
+.remiximport{padding:20px 24px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+.improw{display:flex;gap:8px}
+.improw input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font-size:13px;outline:none;box-sizing:border-box}
+.improw input:focus{border-color:var(--accent)}
+.improw button,#remixUpload,#remixLoad{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.improw button:hover,#remixUpload:hover{border-color:var(--accent);color:var(--ink)}
+#remixLoad{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+#remixPaste{width:100%;min-height:150px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink);font-size:12.5px;font-family:ui-monospace,Consolas,monospace;outline:none;box-sizing:border-box;resize:vertical}
+#remixPaste:focus{border-color:var(--accent)}
+.remixtip{font-size:12px;line-height:1.8;color:var(--dim)}
+.remixwork{flex:1;display:flex;min-height:0}
+.rleft{flex:1.4;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.rlhead{padding:9px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);flex:none;background:var(--panel2)}
+#remixFrame{flex:1;width:100%;border:0;background:#fff}
+.rright{flex:1;min-width:330px;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:13px}
+.rright .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.rright select,.rright textarea,.rright input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--ink);font-size:13px;outline:none;box-sizing:border-box}
+.rright select:focus,.rright textarea:focus,.rright input:focus{border-color:var(--accent)}
+.rright textarea{min-height:64px;resize:vertical}
+.rright .hint{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.7}
+.rright .hint b{color:var(--accent)}
+.rule{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:9px}
+.rrow{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.rtag{flex:none;font-size:11px;color:var(--accent);font-weight:700}
+.rrow .r-sel{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.rdel{flex:none;background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:6px}
+.rdel:hover{color:var(--err);background:rgba(240,113,120,.1)}
+.rule .r-need{margin-bottom:7px}
+#addRule{width:100%;padding:8px;border-radius:9px;font-size:12.5px;background:none;border:1px dashed var(--line);color:var(--muted);cursor:pointer;transition:all .15s}
+#addRule:hover{border-color:var(--accent);color:var(--accent)}
+#remixGo{background:var(--accent);border:none;color:#fff;font-weight:700;font-size:14.5px;padding:13px;border-radius:12px;cursor:pointer;transition:all .15s}
+#remixGo:hover{transform:translateY(-1px)}
+#remixGo:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#remixSizeTip{font-size:11.5px;color:var(--dim);line-height:1.7}
+
 /* ── 生成弹窗 ── */
 #customWrap input,#apiTest{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--ink);font-size:13px;margin-bottom:7px;outline:none;box-sizing:border-box}
 #customWrap input:focus{border-color:var(--accent)}
@@ -254,11 +298,13 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
           <div class="secnotice">🔒 <b>Key 安全说明</b>：你的 API Key 只保存在<b>本浏览器本地</b>（localStorage），动效工作室与 WorkBuddy 的服务器都不存储、不经手它；点「生成」时由你的浏览器<b>直连</b>你填写的 API 地址。本页是纯静态页面、没有后端，代码可审查。请不要在公共设备上保存 Key，用完可随时清除浏览器数据。</div>
         </div>
       </div>
+      <button id="remixBtn">🧩 改造我的网页</button>
       <button id="genBtn">🚀 生成成品页面</button>
       <div class="sizehint" id="sizeHint"></div>
       <div class="aside-tip">
         提示：选 3~6 个效果效果最好（视觉主角 1 个 + 交互反馈 1~2 个 + 氛围 1~2 个）。<br>
-        生成结果可直接预览、下载为 HTML、在新标签打开。
+        生成结果可直接预览、下载为 HTML、在新标签打开。<br>
+        也可以「🧩 改造我的网页」：导入你自己的页面，指定改哪里、参考素材库效果，AI 只改你要的部分，原有脚本不动。
       </div>
     </aside>
   </div>
@@ -314,7 +360,56 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
   </div>
 </div>
 
+<div id="remixModal">
+  <div class="remixbox">
+    <div class="remixhead">
+      <b>🧩 改造我的网页</b>
+      <span class="rsub" id="remixStat"></span>
+      <button class="vbtn" id="remixClose">✕ 关闭</button>
+    </div>
+    <div class="remiximport" id="remixImport">
+      <div class="improw">
+        <button id="remixUpload">📂 上传 .html 文件</button>
+        <input type="file" id="remixFile" accept=".html,.htm,text/html" style="display:none">
+        <input type="text" id="remixUrl" placeholder="或输入网页 URL（多数站点有跨域限制，失败就用上传 / 粘贴）">
+        <button id="remixFetchUrl">载入 URL</button>
+      </div>
+      <textarea id="remixPaste" placeholder="或直接粘贴网页源码：浏览器里打开你的网页 → Ctrl+U 查看源代码 → 全选复制粘贴到这里（也支持只粘贴某个部分的 HTML）"></textarea>
+      <button id="remixLoad">载入网页 →</button>
+      <div class="remixtip">载入后：在左侧预览里<b>点击要改的元素</b>自动填入选择器 → 每处写上想改成什么样、选个素材库参考效果 → AI 只改这些部分并回填，<b>你原有的脚本逻辑原封不动</b>。也可以选「整页改版」换整体风格。成品会自动存入个人空间。</div>
+    </div>
+    <div class="remixwork" id="remixWork" style="display:none">
+      <div class="rleft">
+        <div class="rlhead">原网页预览 · <b>点击元素即可选取</b>（高亮蓝框），选择器自动填入右侧当前编辑的规则</div>
+        <iframe id="remixFrame" sandbox="allow-scripts allow-forms allow-popups allow-modals" title="原网页预览"></iframe>
+      </div>
+      <div class="rright">
+        <div class="field">
+          <label>改造模式</label>
+          <select id="remixMode">
+            <option value="local">指定部分改造（推荐 · 大页面适用 · 原脚本完整保留）</option>
+            <option value="whole">整页改版（换整体风格 · 页面 ≤ 100KB）</option>
+          </select>
+        </div>
+        <div class="field" id="localWrap">
+          <label>改造规则（想改几处加几条）</label>
+          <div id="ruleList"></div>
+          <button id="addRule">＋ 添加一条规则</button>
+        </div>
+        <div class="field" id="wholeWrap" style="display:none">
+          <label>整页想改成什么样？</label>
+          <textarea id="wholeNeed" placeholder="例：整体改成深色高级感，主色换金色，顶部加个烟花氛围背景，按钮换成液态玻璃质感"></textarea>
+          <div class="hint">参考效果 = 素材库已选用效果（当前 <b id="wholeSelCnt">0</b> 个，可在主界面卡片上「＋ 选用」增减）</div>
+        </div>
+        <button id="remixGo">🚀 开始改造</button>
+        <div id="remixSizeTip"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
+<datalist id="fxList"></datalist>
 
 <div id="viewModal">
   <div class="viewbox">
@@ -702,14 +797,7 @@ async function generateCustom(prompt){
       }
     }
     const ex=extractHtml(content);
-    LAST_RESULT.html=ex.html.trim();
-    LAST_RESULT.notes=(ex.rest||'').trim()||'（AI 未附加说明）';
-    if(LAST_RESULT.html){ $('#genFrame').srcdoc=LAST_RESULT.html; }
-    else { $('#genFrame').srcdoc='<!doctype html><html><body style="background:#0d1017;color:#f07178;font:14px system-ui;padding:24px">未能从输出中提取 HTML 页面，请看右侧原始输出或重新生成。</body></html>'; }
-    $('#notes').textContent=LAST_RESULT.notes;
-    $('#genStatus').textContent='完成 · 自定义 API';
-    if(!painted) $('#genMsg').textContent='';
-    saveGenerated();
+    finishGenerate(ex,'完成 · 自定义 API',painted,content);
   }catch(err){
     if(state.watchdogFired){ $('#genStatus').textContent='超时'; toast('模型 60 秒无响应已中止——请重试或换个模型',true); }
     else if(err?.name==='AbortError'){ $('#genStatus').textContent='已中止'; }
@@ -748,9 +836,9 @@ function setGenUI(busy){
   $('#openTab').disabled=$('#dlBtn').disabled=$('#copyBtn').disabled=busy;
   $('#regenBtn').disabled=busy;
 }
-async function generate(){
+async function generate(promptArg){
   if(state.generating) return;
-  const prompt=buildPrompt(); if(!prompt) return;
+  const prompt=promptArg||buildPrompt(); if(!prompt) return;
   /* 自定义 API 通道：无需 WorkBuddy 登录，浏览器直连用户自己的接口 */
   if($('#provider').value==='custom') return generateCustom(prompt);
   if(!state.session){ showLogin(); return; }
@@ -797,14 +885,7 @@ async function generate(){
       }
     }
     const ex=extractHtml(content);
-    LAST_RESULT.html=ex.html.trim();
-    LAST_RESULT.notes=(ex.rest||'').trim()||'（AI 未附加说明）';
-    if(LAST_RESULT.html){ $('#genFrame').srcdoc=LAST_RESULT.html; }
-    else { $('#genFrame').srcdoc='<!doctype html><html><body style="background:#0d1017;color:#f07178;font:14px system-ui;padding:24px">未能从输出中提取 HTML 页面，请看右侧原始输出或重新生成。</body></html>'; }
-    $('#notes').textContent=LAST_RESULT.notes;
-    $('#genStatus').textContent='完成';
-    if(!painted) $('#genMsg').textContent='';
-    saveGenerated();
+    finishGenerate(ex,'完成',painted,content);
   }catch(err){
     if(state.watchdogFired){ $('#genStatus').textContent='超时'; toast('模型 60 秒无响应已中止——请重试或换个模型',true); }
     else if(err?.name==='AbortError'){ /* 用户主动关闭，静默 */ $('#genStatus').textContent='已中止'; }
@@ -824,11 +905,11 @@ function handleLLMError(err){
   if(code.startsWith('gateway_')||code.startsWith('model_')){ toast('模型服务暂时不可用，请点「重新生成」',true); return; }
   toast('生成失败：'+(err?.error?.message||err.message||code||'未知错误'),true);
 }
-$('#genBtn').onclick=generate;
-$('#regenBtn').onclick=generate;
-$('#closeGen').onclick=()=>{ if(state.controller) state.controller.abort(); $('#genModal').classList.remove('show'); };
-$('#genModal').onclick=e=>{ if(e.target.id==='genModal'){ if(state.controller) state.controller.abort(); $('#genModal').classList.remove('show'); } };
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#genModal').classList.contains('show')){ if(state.controller) state.controller.abort(); $('#genModal').classList.remove('show'); } });
+$('#genBtn').onclick=()=>generate();
+$('#regenBtn').onclick=()=>generate(REMIX.lastPrompt||null);
+$('#closeGen').onclick=()=>{ if(state.controller) state.controller.abort(); REMIX.active=false; $('#genModal').classList.remove('show'); };
+$('#genModal').onclick=e=>{ if(e.target.id==='genModal'){ if(state.controller) state.controller.abort(); REMIX.active=false; $('#genModal').classList.remove('show'); } };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#genModal').classList.contains('show')){ if(state.controller) state.controller.abort(); REMIX.active=false; $('#genModal').classList.remove('show'); } });
 function download(name,text){ const blob=new Blob([text],{type:'text/html;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
 $('#dlBtn').onclick=()=>{ if(!LAST_RESULT.html) return; download('motion-page-'+Date.now()+'.html',LAST_RESULT.html); toast('已下载 ✓'); };
 $('#openTab').onclick=()=>{ if(!LAST_RESULT.html) return; const url=URL.createObjectURL(new Blob([LAST_RESULT.html],{type:'text/html'})); window.open(url,'_blank'); };
@@ -930,6 +1011,268 @@ $('#workModal').onclick=e=>{ if(e.target.id==='workModal') $('#workClose').click
 $('#workDl').onclick=()=>{ const w=loadWorks()[curWork]; if(w){ download(safeName(w)+'.html', w.html); toast('已下载 ✓'); } };
 $('#workCopy').onclick=async()=>{ const w=loadWorks()[curWork]; if(w){ try{ await navigator.clipboard.writeText(w.html); toast('已复制完整代码 ✓'); }catch(e){ toast('复制失败，请用下载',true); } } };
 $('#workTab').onclick=()=>{ const w=loadWorks()[curWork]; if(w){ const url=URL.createObjectURL(new Blob([w.html],{type:'text/html'})); window.open(url,'_blank'); } };
+
+/* ── 改造我的网页：导入 → 点选元素 → 按规则改造 → 回填原页 ── */
+const REMIX={ src:'', active:false, lastPrompt:null, pickedTarget:null };
+
+/* 统一收尾：提取结果（改造模式先回填原页）→ 预览 / 落位说明 → 存入个人空间 */
+function finishGenerate(ex, statusLabel, painted, raw){
+  let html=ex.html.trim();
+  let notes=(ex.rest||'').trim()||'（AI 未附加说明）';
+  if(REMIX.active){
+    /* 局部改造：完整原始输出里才有全部「### 替换 N」分段（ex.html/ex.rest 会截断分段头） */
+    try{ const r=remixFinalize(raw||((html?html+'\n':'')+notes), html); html=r.html; notes=r.notes; }
+    catch(e){ notes+='\n\n⚠ 回填失败：'+e.message+'（原始输出见右侧，可点「重新生成」重试）'; }
+  }
+  REMIX.active=false;
+  LAST_RESULT.html=html;
+  LAST_RESULT.notes=notes;
+  if(LAST_RESULT.html){ $('#genFrame').srcdoc=LAST_RESULT.html; }
+  else { $('#genFrame').srcdoc='<!doctype html><html><body style="background:#0d1017;color:#f07178;font:14px system-ui;padding:24px">未能从输出中提取 HTML 页面，请看右侧原始输出或重新生成。</body></html>'; }
+  $('#notes').textContent=LAST_RESULT.notes;
+  $('#genStatus').textContent=statusLabel;
+  if(!painted) $('#genMsg').textContent='';
+  saveGenerated();
+}
+
+/* 压缩：去注释、折叠空白（仅用于发给模型，原件不动） */
+function squeezeHtml(s){ return s.replace(/<!--[\s\S]*?-->/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n'); }
+/* 页面结构概要：让 AI 理解骨架而无需读全文 */
+function pageOutline(src){
+  try{
+    const doc=new DOMParser().parseFromString(src,'text/html');
+    const out=[];
+    const walk=(el,depth)=>{
+      if(depth>2) return;
+      [...el.children].forEach(c=>{
+        if(out.length>=40) return;
+        let s='  '.repeat(depth)+c.tagName.toLowerCase();
+        if(c.id) s+='#'+c.id;
+        if(c.className&&typeof c.className==='string'){ const k=c.className.trim().split(/\s+/).slice(0,3).join('.'); if(k) s+='.'+k; }
+        out.push(s); walk(c,depth+1);
+      });
+    };
+    walk(doc.body,0);
+    return out.join('\n')||'（页面 body 为空）';
+  }catch(e){ return '（结构解析失败）'; }
+}
+/* 点选脚本：注入预览 iframe，点元素高亮并把 CSS 选择器发回父页 */
+const PICKER_JS='<script>(function(){var last=null;function msSel(el){if(el.id)return"#"+CSS.escape(el.id);var p=[];while(el&&el.nodeType===1&&p.length<5){var s=el.tagName.toLowerCase();if(el.id){p.unshift("#"+CSS.escape(el.id));break;}var pa=el.parentElement;if(pa){var sibs=[].filter.call(pa.children,function(c){return c.tagName===el.tagName;});if(sibs.length>1)s+=":nth-of-type("+(sibs.indexOf(el)+1)+")";}p.unshift(s);el=pa;}return p.join(" > ");}document.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var el=e.target;if(last&&last!==el){last.style.outline=last._mo||"";}if(!last||el._mo===undefined){el._mo=el.style.outline;}last=el;last.style.outline="3px solid #7c8cff";parent.postMessage({msPick:msSel(el)},"*");},true);document.addEventListener("submit",function(e){e.preventDefault();},true);})();<\/script>';
+
+function openRemix(){
+  $('#wholeSelCnt').textContent=state.sel.size;
+  if(REMIX.src&&!$('#fxList').children.length) paintFxList();
+  if(REMIX.src&&$('#remixFrame').srcdoc) $('#remixWork').style.display='flex';
+  $('#remixModal').classList.add('show');
+}
+function paintFxList(){
+  if(!state.lib) return;
+  $('#fxList').innerHTML=state.lib.map(i=>'<option value="'+esc(i.name+'｜'+i.id)+'">').join('');
+}
+function findFx(v){
+  v=(v||'').trim(); if(!v||!state.lib) return null;
+  const parts=v.split('｜');
+  const name=(parts[0]||'').trim(), id=(parts[1]||'').trim();
+  return state.lib.find(i=>i.id===id)||state.lib.find(i=>i.name===name)||null;
+}
+function loadRemixSrc(src, label){
+  src=(src||'').trim();
+  if(!src){ toast('内容为空',true); return; }
+  if(!/<[a-z]/i.test(src)){ toast('内容不像网页源码——请粘贴 HTML 源代码（浏览器 Ctrl+U 查看）',true); return; }
+  REMIX.src=src;
+  $('#remixImport').style.display='none';
+  $('#remixWork').style.display='flex';
+  const inject=src.includes('</body>')? src.replace('</body>', PICKER_JS+'</body>') : src+PICKER_JS;
+  $('#remixFrame').srcdoc=inject;
+  $('#remixStat').textContent='已载入'+(label?' '+label:'')+' · '+Math.round(src.length/102.4)/10+'KB';
+  updateSizeTip();
+  if(!$('#ruleList').children.length) addRule();
+  paintFxList();
+}
+function updateSizeTip(){
+  const el=$('#remixSizeTip');
+  if(!REMIX.src){ el.textContent=''; return; }
+  const sq=squeezeHtml(REMIX.src).length;
+  el.textContent='原网页 '+Math.round(REMIX.src.length/102.4)/10+'KB（压缩后 '+Math.round(sq/102.4)/10+'KB）· 整页改版要求压缩后 ≤100KB'+(sq>100000?' —— 当前页面较大，请使用「指定部分改造」模式':'');
+}
+let ruleSeq=0;
+function addRule(){
+  ruleSeq++;
+  const d=document.createElement('div'); d.className='rule';
+  d.innerHTML='<div class="rrow"><span class="rtag">规则 '+ruleSeq+'</span>'
+    +'<input class="r-sel" placeholder="CSS 选择器，如 .hero / #nav（点左侧预览元素自动填入）">'
+    +'<button class="rdel" title="删除这条规则">✕</button></div>'
+    +'<textarea class="r-need" placeholder="这块想改成什么样？（可选）例：改成玻璃拟态质感，滚动进入时渐显"></textarea>'
+    +'<input class="r-fx" list="fxList" placeholder="参考效果（可选）：从素材库选，如 烟花 / 液态玻璃 / 打字机">';
+  d.querySelector('.rdel').onclick=()=>{ d.remove(); if(!$('#ruleList').children.length) addRule(); };
+  d.querySelector('.r-sel').addEventListener('focus',()=>{ REMIX.pickedTarget=d.querySelector('.r-sel'); });
+  $('#ruleList').appendChild(d);
+}
+/* 预览点选回填：填入正在编辑的规则行（没在编辑则填最后一条） */
+window.addEventListener('message',e=>{
+  const d=e.data;
+  if(!d||typeof d.msPick!=='string'||!d.msPick) return;
+  const inputs=[...document.querySelectorAll('.rule .r-sel')];
+  if(!inputs.length) return;
+  const t=(REMIX.pickedTarget&&inputs.includes(REMIX.pickedTarget))?REMIX.pickedTarget:inputs[inputs.length-1];
+  t.value=d.msPick;
+  toast('已选取元素：'+d.msPick);
+});
+
+$('#remixBtn').onclick=openRemix;
+$('#remixClose').onclick=()=>$('#remixModal').classList.remove('show');
+$('#remixModal').onclick=e=>{ if(e.target.id==='remixModal') $('#remixModal').classList.remove('show'); };
+$('#addRule').onclick=addRule;
+$('#remixUpload').onclick=()=>$('#remixFile').click();
+$('#remixFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>loadRemixSrc(String(rd.result), f.name);
+  rd.readAsText(f);
+  e.target.value='';
+};
+$('#remixFetchUrl').onclick=async()=>{
+  const url=$('#remixUrl').value.trim();
+  if(!url){ toast('请先输入 URL',true); return; }
+  $('#remixFetchUrl').disabled=true; $('#remixFetchUrl').textContent='载入中…';
+  try{
+    const res=await fetch(url,{mode:'cors'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    loadRemixSrc(await res.text(), url);
+  }catch(err){
+    toast('URL 载入失败（'+err.message+'）——多数站点禁止跨域读取，请用上传文件或粘贴源码',true);
+  }finally{
+    $('#remixFetchUrl').disabled=false; $('#remixFetchUrl').textContent='载入 URL';
+  }
+};
+$('#remixLoad').onclick=()=>loadRemixSrc($('#remixPaste').value,'粘贴内容');
+$('#remixMode').onchange=()=>{
+  const m=$('#remixMode').value;
+  $('#wholeWrap').style.display=m==='whole'?'':'none';
+  $('#localWrap').style.display=m==='local'?'':'none';
+};
+
+/* 提示词：整页改版 */
+function buildWholePrompt(){
+  const need=$('#wholeNeed').value.trim();
+  const its=state.lib?state.lib.filter(i=>state.sel.has(i.id)):[];
+  if(!need&&!its.length){ toast('请填写整页改造要求，或先在素材库选参考效果',true); return null; }
+  const sq=squeezeHtml(REMIX.src);
+  if(sq.length>100000){ toast('页面压缩后 '+Math.round(sq/1024)+'KB，超过整页改版上限——请用「指定部分改造」模式',true); return null; }
+  let p='你是「网页改造专家」。用户提供了自己的完整网页源码，请把选中的动效/样式与改造要求融入，输出改造后的完整单文件 HTML。\n\n'
+  +'【编码说明】原网页与效果参考实现均为 base64 编码的 UTF-8 文本，请先精确解码还原。\n'
+  +'【硬性要求】保留原网页的信息结构、文案内容与功能逻辑；只按【改造要求】调整；效果代码要适配原页面（避免全局变量/选择器冲突）；尊重 prefers-reduced-motion。\n\n'
+  +'【改造要求】\n'+(need||'（未填写文字要求，请把选中效果合理融入页面，提升视觉与交互质感）')+'\n\n'
+  +(its.length?('【参考效果清单】共 '+its.length+' 个\n\n'+fxSection(its)+'\n'):'')
+  +'【原网页源码】（base64）：\n'+b64u(sq)+'\n\n'
+  +'【输出格式】```html 完整改造后 HTML ```，随后是给用户的「改造说明」（简体中文：改了哪里/为什么/如何微调）。';
+  return p;
+}
+function fxSection(list){
+  return list.map((it,n)=>'━━ 效果 '+(n+1)+'：'+it.name+'（'+it.en+'）\n说明：'+it.desc+'\n完整参考实现（base64 编码的 HTML 源码）：\n'+b64u(it.code)+'\n').join('\n');
+}
+/* 提示词：局部改造（只发片段，AI 只回片段，前端回填） */
+function buildLocalPrompt(){
+  const rules=[...document.querySelectorAll('.rule')].map(d=>({
+    sel:d.querySelector('.r-sel').value.trim(),
+    need:d.querySelector('.r-need').value.trim(),
+    fx:findFx(d.querySelector('.r-fx').value)
+  })).filter(r=>r.sel);
+  if(!rules.length){ toast('请至少添加一条规则并填写选择器（可点左侧预览元素自动填入）',true); return null; }
+  const doc=new DOMParser().parseFromString(REMIX.src,'text/html');
+  const frags=[];
+  for(const r of rules){
+    const el=doc.querySelector(r.sel);
+    if(!el){ toast('选择器在页面上不存在：'+r.sel,true); return null; }
+    let oh=el.outerHTML;
+    const cut=oh.length>25000;
+    if(cut) oh=oh.slice(0,25000)+'\n<!--(过长已截断，请依据可见部分与要求重建)-->';
+    frags.push({sel:r.sel, need:r.need, fx:r.fx, oh, cut});
+  }
+  let p='你是「网页改造专家」。用户只想改造网页中的特定部分。你会收到每处目标元素的当前 HTML（base64）与该处的改造要求（可附参考效果）。请只输出每个目标元素替换后的新 HTML，其余部分不要动。\n\n'
+  +'【编码说明】所有 base64 均为 UTF-8 文本，请先精确解码还原。\n'
+  +'【硬性要求】\n'
+  +'1. 只输出目标元素的新 HTML，不要输出整个页面；新元素必须保持原元素的布局定位能力。\n'
+  +'2. 原网页的脚本未提供也不会被改动——原元素上脚本可能依赖的 class / id / data-* 等钩子除非要求变更，否则尽量保留。\n'
+  +'3. 参考效果代码需裁剪适配：只取视觉与交互核心，样式选择器限定在目标元素内部，避免污染全局；尊重 prefers-reduced-motion。\n\n'
+  +'【页面结构概要】（body 前几层元素，供理解上下文）\n'+pageOutline(REMIX.src)+'\n\n'
+  +'【改造清单】共 '+frags.length+' 处\n\n';
+  frags.forEach((f,n)=>{
+    p+='━━ 替换 '+(n+1)+'：'+f.sel+'\n'
+    +'该处要求：'+(f.need||'（无文字要求，按参考效果提升该处视觉质感）')+'\n'
+    +(f.fx?('参考效果「'+f.fx.name+'」（'+f.fx.en+'，说明：'+f.fx.desc+'），base64 实现：\n'+b64u(f.fx.code)+'\n'):'')
+    +'当前元素 HTML（base64'+(f.cut?'，过长已截断':'')+'）：\n'+b64u(f.oh)+'\n\n';
+  });
+  p+='【输出格式】（严格遵守，顺序与【改造清单】一致，每一处一段）\n'
+  +'### 替换 N：<该处选择器>\n'
+  +'```html\n<该元素替换后的完整 HTML，一个根元素>\n```\n'
+  +'全部替换输出完后，写一段给用户看的「改造说明」（简体中文）。';
+  return p;
+}
+/* 解析 AI 输出的替换片段并回填原页（原脚本完整保留） */
+function parsePatches(text){
+  const out=[];
+  const re=/###\s*替换\s*\d+\s*[：:]\s*([^\n`]+)\n+```(?:html)?\s*\n([\s\S]*?)```/g;
+  let m;
+  while((m=re.exec(text))!==null) out.push({sel:m[1].trim(), html:m[2].trim()});
+  return out;
+}
+function mergePatches(patches){
+  const doc=new DOMParser().parseFromString(REMIX.src,'text/html');
+  const misses=[];
+  const applyOne=(el,p)=>{
+    const tpl=new DOMParser().parseFromString(p.html,'text/html');
+    const first=tpl.body.firstElementChild;
+    if(first&&first.tagName===el.tagName) el.replaceWith(doc.importNode(first,true));
+    else el.innerHTML=tpl.body.innerHTML;
+  };
+  /* 先在原页面上把所有目标节点定位好，再逐个替换——
+     避免外层替换把内层目标一起带走导致定位失败 */
+  const nodes=patches.map(p=>({p, el:doc.querySelector(p.sel)}));
+  nodes.forEach(({p,el})=>{
+    if(!el){ misses.push(p.sel); return; }
+    if(el.isConnected){ applyOne(el,p); return; }
+    /* 原节点已被外层替换带走：若外层新内容仍保留该选择器则继续替换之 */
+    const el2=doc.querySelector(p.sel);
+    if(el2) applyOne(el2,p);
+    else misses.push(p.sel+'（该元素在更外层的替换结果中未保留，请把两条规则合并或确认外层改动已包含它）');
+  });
+  return { html:'<!doctype html>\n'+doc.documentElement.outerHTML, misses };
+}
+function remixFinalize(raw, exHtml){
+  const patches=parsePatches(raw);
+  if(!patches.length){
+    /* 兜底：只有一条规则且 AI 直接输出了一个围栏 HTML */
+    const rules=[...document.querySelectorAll('.rule')].filter(d=>d.querySelector('.r-sel').value.trim());
+    if(rules.length===1&&exHtml){
+      const r=mergePatches([{sel:rules[0].querySelector('.r-sel').value.trim(), html:exHtml}]);
+      return { html:r.html, notes:'（AI 未按分段格式输出，已按唯一规则整段替换）\n\n'+(raw||'').replace(/```[\s\S]*?```/g,'').trim()+(r.misses.length?'\n\n⚠ 未能定位：'+r.misses.join('、'):'') };
+    }
+    throw new Error('没有解析到任何替换片段（AI 输出不符合「### 替换 N + 代码围栏」格式）');
+  }
+  const r=mergePatches(patches);
+  /* 说明 = 最后一个代码围栏之后的文字 */
+  let notes='';
+  const lastEnd=raw.lastIndexOf('```');
+  if(lastEnd>=0) notes=raw.slice(lastEnd+3).trim();
+  if(!notes) notes='（AI 未附加说明）';
+  if(r.misses.length) notes+='\n\n⚠ 以下选择器未在原页面定位到，未回填：'+r.misses.join('、');
+  notes+='\n\n✅ 已回填 '+(patches.length-r.misses.length)+'/'+patches.length+' 处到原网页，你原有的脚本逻辑完整保留。';
+  return { html:r.html, notes };
+}
+$('#remixGo').onclick=async()=>{
+  if(state.generating) return;
+  if(!REMIX.src){ toast('请先载入网页',true); return; }
+  const mode=$('#remixMode').value;
+  const prompt= mode==='whole'? buildWholePrompt() : buildLocalPrompt();
+  if(!prompt) return;
+  REMIX.active=true; REMIX.lastPrompt=prompt;
+  $('#need').value = mode==='whole'
+    ? ('网页改版：'+($('#wholeNeed').value.trim().slice(0,20)||'整页风格重塑'))
+    : ('网页改造：'+[...document.querySelectorAll('.rule')].filter(d=>d.querySelector('.r-sel').value.trim()).length+' 处局部升级');
+  $('#remixModal').classList.remove('show');
+  await generate(prompt);
+};
 
 /* ── 启动 ── */
 async function afterAuth(){ loadModels(); }
