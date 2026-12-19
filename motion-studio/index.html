@@ -1660,10 +1660,9 @@ $('#cdSend').onclick=async()=>{
     const { data, error } = await cloud.database.rpc('community_add_comment',{ p_creation:r.id, p_content:txt, p_name:nameOf() });
     if(error) throw error;
     const c=rpcFirst(data)||{};
-    const box=$('#cdComments'); if(box.querySelector('.commempty')) box.innerHTML='';
-    box.insertAdjacentHTML('beforeend','<div class="cmt"><div class="who"><span>'+esc(c.owner_name||nameOf())+' · 刚刚</span></div>'+esc(c.content||txt)+'</div>');
     $('#cdInput').value='';
     r.comment_count=(r.comment_count||0)+1; $('#cdCmtCnt').textContent='('+r.comment_count+')';
+    loadComments(r.id);  /* 重拉列表：保证自己的评论带上删除按钮 */
   }catch(e){ toast('发送失败：'+dbErr(e),true); }
   btn.disabled=false;
 };
@@ -1746,7 +1745,7 @@ $('#pubGo').onclick=async()=>{
   try{
     const showP=$('#pubShowPrompt').checked, showR=$('#pubShowRules').checked;
     const meta={ notes:w.notes||'' };
-    if(Array.isArray(w.effects)&&w.effects.length) meta.effects=w.effects.map(id=>{ const it=state.lib?state.lib.find(x=>x.id===id):null; return { id, name: it?it.name:id }; });
+    if(Array.isArray(w.effects)&&w.effects.length) meta.effects=w.effects.map(x=>{ const id=typeof x==='object'? (x.id||'') : x; const it=state.lib?state.lib.find(y=>y.id===id):null; return { id, name: it?it.name:(typeof x==='object'? (x.name||id) : id) }; }).filter(x=>x.id);
     if(w.kind==='remix'){ meta.mode=w.mode||'local'; if(showR) meta.rules=w.rules||[]; }
     const { data, error } = await cloud.database.from('community_creations').insert({
       kind: w.kind==='remix'?'remix':'effect',
