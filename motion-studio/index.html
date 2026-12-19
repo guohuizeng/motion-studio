@@ -117,6 +117,35 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
 .viewhead .vbtn:hover{color:var(--ink);border-color:var(--accent)}
 #viewFrame{flex:1;width:100%;border:0}
 
+/* ── 个人空间 ── */
+.userbox .avatar{cursor:pointer;transition:box-shadow .15s}
+.userbox .avatar:hover{box-shadow:0 0 0 2px var(--accent)}
+.spacebtn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:12px;padding:4px 10px;border-radius:8px;cursor:pointer;transition:all .15s}
+.spacebtn:hover{color:var(--ink);border-color:var(--accent)}
+.spacebtn .n{color:var(--accent);font-weight:700}
+#spaceModal{position:fixed;inset:0;background:rgba(8,10,16,.8);backdrop-filter:blur(5px);display:none;place-items:center;z-index:70;padding:20px}
+#spaceModal.show{display:grid}
+.spacebox{width:min(1080px,96vw);height:min(820px,92vh);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.spacehead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex:none}
+.spacehead b{font-size:15px}
+.spacehead .sub{color:var(--dim);font-size:12px;flex:1;line-height:1.6}
+.spacebody{flex:1;overflow-y:auto;padding:16px 18px}
+.wgrid{display:flex;flex-wrap:wrap;gap:14px}
+.wcard{width:236px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .15s}
+.wcard:hover{border-color:var(--accent)}
+.wcard .prev{height:150px}
+.wcard .winfo{padding:9px 11px 11px}
+.wcard h4{margin:0;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcard .wmeta{font-size:11px;color:var(--dim);margin-top:4px}
+.wcard .wbtns{display:flex;gap:6px;margin-top:8px}
+.wcard .wbtns button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:11.5px;padding:4px 0;border-radius:8px;cursor:pointer;transition:all .15s}
+.wcard .wbtns button:hover{color:var(--ink);border-color:var(--accent)}
+.wcard .wbtns button.del:hover{color:var(--err);border-color:var(--err)}
+.spaceempty{color:var(--dim);font-size:13px;text-align:center;padding:70px 0;line-height:2}
+#workFrame{flex:1;width:100%;border:0}
+#workModal{position:fixed;inset:0;background:rgba(8,10,16,.8);backdrop-filter:blur(5px);display:none;place-items:center;z-index:75;padding:20px}
+#workModal.show{display:grid}
+
 /* ── 生成弹窗 ── */
 #customWrap input,#apiTest{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--ink);font-size:13px;margin-bottom:7px;outline:none;box-sizing:border-box}
 #customWrap input:focus{border-color:var(--accent)}
@@ -163,10 +192,10 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
 <div id="loginView">
   <div class="login-box">
     <h1>动效<b>工作室</b></h1>
-    <p>310 种网页动效资源库 + AI 组装引擎。挑几个你喜欢的效果，描述你想要的页面，AI 直接把成品做出来。</p>
+    <p>380 种网页动效资源库 + AI 组装引擎。挑几个你喜欢的效果，描述你想要的页面，AI 直接把成品做出来。</p>
     <div class="stats">
-      <div><b>310</b><span>动效效果</span></div>
-      <div><b>30</b><span>分类</span></div>
+      <div><b>380</b><span>动效效果</span></div>
+      <div><b>40</b><span>分类</span></div>
       <div><b>1 步</b><span>生成成品</span></div>
     </div>
     <button class="btn-main" id="loginBtn">使用 WorkBuddy 登录</button>
@@ -180,7 +209,8 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
     <span class="sub">选效果 → 说需求 → AI 生成成品</span>
     <span class="grow"></span>
     <div class="userbox">
-      <div class="avatar" id="uAvatar">?</div><span id="uName"></span>
+      <button class="spacebtn" id="spaceBtn">👤 我的作品 <span class="n" id="workCnt" style="display:none">0</span></button>
+      <div class="avatar" id="uAvatar" title="个人空间 · 我的作品">?</div><span id="uName"></span>
       <button id="logoutBtn">退出</button>
     </div>
   </header>
@@ -257,6 +287,30 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
       <button id="regenBtn">重新生成</button>
       <button id="closeGen" class="primary">关闭</button>
     </div>
+  </div>
+</div>
+
+<div id="spaceModal">
+  <div class="spacebox">
+    <div class="spacehead">
+      <b>👤 个人空间</b>
+      <span class="sub" id="spaceSub"></span>
+      <button class="vbtn" id="spaceClose">✕ 关闭</button>
+    </div>
+    <div class="spacebody" id="spaceBody"></div>
+  </div>
+</div>
+
+<div id="workModal">
+  <div class="viewbox">
+    <div class="viewhead">
+      <b id="workTitle"></b>
+      <button class="vbtn" id="workDl">下载 HTML</button>
+      <button class="vbtn" id="workCopy">复制代码</button>
+      <button class="vbtn" id="workTab">在新标签打开</button>
+      <button class="vbtn" id="workClose">✕ 关闭</button>
+    </div>
+    <iframe id="workFrame" sandbox="allow-scripts allow-forms allow-popups allow-modals" title="作品全屏预览"></iframe>
   </div>
 </div>
 
@@ -655,7 +709,7 @@ async function generateCustom(prompt){
     $('#notes').textContent=LAST_RESULT.notes;
     $('#genStatus').textContent='完成 · 自定义 API';
     if(!painted) $('#genMsg').textContent='';
-    toast('生成完成 ✓');
+    saveGenerated();
   }catch(err){
     if(state.watchdogFired){ $('#genStatus').textContent='超时'; toast('模型 60 秒无响应已中止——请重试或换个模型',true); }
     else if(err?.name==='AbortError'){ $('#genStatus').textContent='已中止'; }
@@ -750,7 +804,7 @@ async function generate(){
     $('#notes').textContent=LAST_RESULT.notes;
     $('#genStatus').textContent='完成';
     if(!painted) $('#genMsg').textContent='';
-    toast('生成完成 ✓');
+    saveGenerated();
   }catch(err){
     if(state.watchdogFired){ $('#genStatus').textContent='超时'; toast('模型 60 秒无响应已中止——请重试或换个模型',true); }
     else if(err?.name==='AbortError'){ /* 用户主动关闭，静默 */ $('#genStatus').textContent='已中止'; }
@@ -794,12 +848,95 @@ $('#viewClose').onclick=closeViewer;
 $('#viewModal').onclick=e=>{ if(e.target.id==='viewModal') closeViewer(); };
 $('#viewSelect').onclick=()=>{ if(viewing){ toggleSel(viewing.id); $('#viewSelect').textContent=state.sel.has(viewing.id)?'✓ 已选用':'＋ 选用'; } };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#viewModal').classList.contains('show')) closeViewer(); });
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if($('#workModal').classList.contains('show')) $('#workClose').click();
+  else if($('#spaceModal').classList.contains('show')) $('#spaceClose').click();
+});
+
+/* ── 个人空间：作品自动保存与管理 ── */
+const WORKS_KEY='ms_works', MAX_WORKS=30;
+function loadWorks(){ try{ return JSON.parse(localStorage.getItem(WORKS_KEY)||'[]'); }catch(e){ return []; } }
+function saveWorks(list){
+  /* 空间不足时从最旧的作品开始淘汰，直到能存下 */
+  while(true){
+    try{ localStorage.setItem(WORKS_KEY, JSON.stringify(list)); return true; }
+    catch(e){ if(list.length>1) list.pop(); else return false; }
+  }
+}
+function workName(w){
+  const n=(w.need||'').trim();
+  if(n) return n.length>20? n.slice(0,20)+'…' : n;
+  return '作品 '+fmtTime(w.time).slice(5,16);
+}
+function fmtTime(t){ return new Date(t).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function safeName(w){ return workName(w).replace(/[\\/:*?"<>|]/g,'_'); }
+function paintWorkCnt(){ const n=loadWorks().length; const el=$('#workCnt'); el.textContent=n; el.style.display=n?'':'none'; }
+/* 生成成功后调用：把成品存进个人空间 */
+function saveGenerated(){
+  if(!LAST_RESULT.html) return;
+  const w={ time:Date.now(), need:($('#need').value||'').trim(), effects:[...state.sel], html:LAST_RESULT.html, notes:LAST_RESULT.notes, provider:$('#provider').value==='custom'?'自定义 API':'WorkBuddy 内置' };
+  const list=loadWorks(); list.unshift(w); if(list.length>MAX_WORKS) list.length=MAX_WORKS;
+  if(saveWorks(list)){ paintWorkCnt(); toast('生成完成 ✓ 已存入个人空间'); }
+  else toast('本地存储空间不足，作品未能保存——请下载 HTML 备份，或删除旧作品后重试',true);
+}
+let curWork=-1;
+function openSpace(){ renderSpace(); $('#spaceModal').classList.add('show'); }
+function renderSpace(){
+  const list=loadWorks(); paintWorkCnt();
+  $('#spaceSub').textContent='共 '+list.length+' 个作品 · 作品保存在本浏览器（换设备/清浏览器数据会丢失，重要作品请下载 HTML 备份）';
+  const body=$('#spaceBody');
+  if(!list.length){ body.innerHTML='<div class="spaceempty">还没有保存的作品。<br>去右侧组装台选几个效果、描述你的需求，点「🚀 生成成品页面」试试！<br>生成成功的作品会自动出现在这里。</div>'; return; }
+  body.innerHTML='<div class="wgrid">'+list.map((w,i)=>
+    '<div class="wcard" data-i="'+i+'">'+
+      '<div class="prev"><iframe loading="lazy" sandbox="allow-scripts allow-forms allow-popups allow-modals" title="'+esc(workName(w))+'"></iframe></div>'+
+      '<div class="winfo"><h4>'+esc(workName(w))+'</h4>'+
+      '<div class="wmeta">'+fmtTime(w.time)+' · '+esc((w.effects&&w.effects.length? w.effects.length+' 个效果 · ':'')+(w.provider||'AI 生成'))+'</div>'+
+      '<div class="wbtns"><button data-act="open">打开</button><button data-act="dl">下载</button><button data-act="del" class="del">删除</button></div>'+
+    '</div></div>').join('')+'</div>';
+  /* 可视区域内的作品才挂载 iframe，列表长也不卡 */
+  const io=new IntersectionObserver(ents=>{
+    ents.forEach(en=>{
+      if(!en.isIntersecting) return;
+      const fr=en.target.querySelector('iframe');
+      if(fr&&!fr.dataset.on){ fr.dataset.on='1'; fr.srcdoc=list[+en.target.dataset.i].html; }
+      io.unobserve(en.target);
+    });
+  },{root:body,rootMargin:'300px'});
+  [...body.querySelectorAll('.wcard')].forEach(card=>{
+    io.observe(card);
+    const i=+card.dataset.i;
+    card.querySelector('[data-act=open]').onclick=()=>openWork(i);
+    card.querySelector('[data-act=dl]').onclick=()=>{ download(safeName(list[i])+'.html', list[i].html); toast('已下载 ✓'); };
+    card.querySelector('[data-act=del]').onclick=()=>{
+      if(!confirm('删除作品「'+workName(list[i])+'」？删除后不可恢复。')) return;
+      const l2=loadWorks(); l2.splice(i,1); saveWorks(l2); renderSpace(); toast('已删除');
+    };
+  });
+}
+function openWork(i){
+  const w=loadWorks()[i]; if(!w) return;
+  curWork=i;
+  $('#workTitle').textContent=workName(w)+' · '+fmtTime(w.time);
+  $('#workFrame').srcdoc=w.html;
+  $('#workModal').classList.add('show');
+}
+$('#spaceBtn').onclick=openSpace;
+$('#uAvatar').onclick=openSpace;
+$('#spaceClose').onclick=()=>$('#spaceModal').classList.remove('show');
+$('#spaceModal').onclick=e=>{ if(e.target.id==='spaceModal') $('#spaceModal').classList.remove('show'); };
+$('#workClose').onclick=()=>{ $('#workModal').classList.remove('show'); $('#workFrame').srcdoc=''; };
+$('#workModal').onclick=e=>{ if(e.target.id==='workModal') $('#workClose').click(); };
+$('#workDl').onclick=()=>{ const w=loadWorks()[curWork]; if(w){ download(safeName(w)+'.html', w.html); toast('已下载 ✓'); } };
+$('#workCopy').onclick=async()=>{ const w=loadWorks()[curWork]; if(w){ try{ await navigator.clipboard.writeText(w.html); toast('已复制完整代码 ✓'); }catch(e){ toast('复制失败，请用下载',true); } } };
+$('#workTab').onclick=()=>{ const w=loadWorks()[curWork]; if(w){ const url=URL.createObjectURL(new Blob([w.html],{type:'text/html'})); window.open(url,'_blank'); } };
 
 /* ── 启动 ── */
 async function afterAuth(){ loadModels(); }
 (async function boot(){
   if(!cloud){ showLogin('云服务 SDK 加载失败，请检查网络后刷新。'); return; }
   try{ await loadLibrary(); }catch(e){ toast('效果库加载失败：'+e.message,true); }
+  paintWorkCnt();
   initProvider();
   await restoreAuth();
 })();
