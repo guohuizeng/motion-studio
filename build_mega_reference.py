@@ -3,6 +3,7 @@
 import re, json, base64, os, html
 from cool_items import get_items as get_cool_items
 from cool_items2 import get_items as get_cool_items2
+from cool_items3 import get_items as get_cool_items3
 
 ROOT = r"C:/Users/34586/.workbuddy/skills/ui-motion-library"
 SNIP = os.path.join(ROOT, "snippets")
@@ -41,6 +42,16 @@ CAT_NAME = {
     "28-typo": ("实验字体", "Experimental Type", "#fb7185"),
     "29-nature": ("自然模拟", "Nature Sim", "#4ade80"),
     "30-ux": ("UX 微交互", "UX Micro", "#2dd4bf"),
+    "31-audio": ("音频律动", "Audio Motion", "#22d3ee"),
+    "32-chart": ("图表动画", "Chart Motion", "#4ade80"),
+    "33-game": ("游戏化", "Game UI", "#fbbf24"),
+    "34-commerce": ("电商营销", "Commerce", "#fb7185"),
+    "35-weather": ("天气环境", "Weather & Ambient", "#60a5fa"),
+    "36-terminal": ("终端代码", "Terminal & Code", "#34d399"),
+    "37-social": ("社交动态", "Social", "#c084fc"),
+    "38-map": ("地图轨迹", "Map & Route", "#38bdf8"),
+    "39-draw": ("手绘线条", "Hand-drawn", "#f472b6"),
+    "40-festive": ("节日氛围", "Festive", "#f87171"),
 }
 
 items = []
@@ -126,6 +137,7 @@ def mk(cat, key, name, en, desc, params, body, css, js=""):
 cool_n = len(items)
 get_cool_items(mk)
 get_cool_items2(mk)
+get_cool_items3(mk)
 cool_n = len(items) - cool_n
 
 print("图鉴:", len(items) - extra_n - cool_n, "纯CSS:", extra_n, "炫酷扩展:", cool_n, "合计:", len(items))
@@ -407,3 +419,17 @@ out = (TEMPLATE.replace("__DATA__", json_text)
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(out)
 print("写出:", OUT, round(len(out.encode("utf-8")) / 1024), "KB")
+
+# ---------- 同步导出：动效工作室 + MCP 服务 的 library.json ----------
+APP_LIB = r"D:/workbuddy/2026-12-18-11-35-28/motion-studio/library.json"
+MCP_LIB = r"D:/workbuddy/2026-12-18-11-35-28/mcp-server/library.json"
+lib = {
+    "version": "1.5.0",
+    "count": len(items),
+    "cats": data["cats"],
+    "items": items,
+}
+for path in (APP_LIB, MCP_LIB):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(lib, f, ensure_ascii=False, separators=(",", ":"))
+    print("导出:", path, round(len(json.dumps(lib, ensure_ascii=False).encode("utf-8")) / 1024), "KB")

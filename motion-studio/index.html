@@ -118,6 +118,12 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
 #viewFrame{flex:1;width:100%;border:0}
 
 /* ── 生成弹窗 ── */
+#customWrap input,#apiTest{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--ink);font-size:13px;margin-bottom:7px;outline:none;box-sizing:border-box}
+#customWrap input:focus{border-color:var(--accent)}
+#apiTest{cursor:pointer;transition:border-color .15s}
+#apiTest:hover{border-color:var(--accent)}
+.secnotice{font-size:11.5px;line-height:1.75;color:var(--muted);background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.28);border-radius:9px;padding:9px 11px;margin-top:2px}
+.secnotice b{color:#86efac}
 #genModal{position:fixed;inset:0;background:rgba(8,10,16,.72);backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:24px}
 #genModal.show{display:grid}
 .genbox{width:min(1100px,96vw);height:min(760px,92vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
@@ -201,8 +207,22 @@ background:linear-gradient(120deg,var(--accent),#5a6cf0);box-shadow:0 6px 20px r
         <textarea id="need" placeholder="例：做一个音乐 App 的会员购买页，要有高级感，鼠标交互丰富"></textarea>
       </div>
       <div class="field">
-        <label>生成模型</label>
-        <select id="model"></select>
+        <label>AI 通道</label>
+        <select id="provider">
+          <option value="wb">WorkBuddy 内置（默认 · 免配置）</option>
+          <option value="custom">自定义 API（OpenAI 兼容）</option>
+        </select>
+        <div id="wbModelWrap" style="margin-top:8px">
+          <select id="model"></select>
+        </div>
+        <div id="customWrap" style="display:none;margin-top:8px">
+          <input id="apiBase" placeholder="API 地址（OpenAI 兼容）如 https://api.deepseek.com/v1">
+          <input id="apiKey" type="password" autocomplete="off" placeholder="API Key（sk-… 仅保存在你的浏览器里）">
+          <input id="apiModel" list="apiModelList" placeholder="模型名，如 deepseek-chat / gpt-4o-mini">
+          <datalist id="apiModelList"></datalist>
+          <button type="button" id="apiTest">↻ 查询模型列表</button>
+          <div class="secnotice">🔒 <b>Key 安全说明</b>：你的 API Key 只保存在<b>本浏览器本地</b>（localStorage），动效工作室与 WorkBuddy 的服务器都不存储、不经手它；点「生成」时由你的浏览器<b>直连</b>你填写的 API 地址。本页是纯静态页面、没有后端，代码可审查。请不要在公共设备上保存 Key，用完可随时清除浏览器数据。</div>
+        </div>
       </div>
       <button id="genBtn">🚀 生成成品页面</button>
       <div class="sizehint" id="sizeHint"></div>
@@ -524,6 +544,135 @@ async function loadModels(){
   }catch(e){ sel.innerHTML='<option value="">模型列表加载失败</option>'; console.warn(e); }
 }
 
+/* ── AI 通道：WorkBuddy 内置（默认）/ 自定义 OpenAI 兼容 API ── */
+function readApi(){
+  const c={base:$('#apiBase').value.trim().replace(/\/+$/,''),key:$('#apiKey').value.trim(),model:$('#apiModel').value.trim()};
+  try{ localStorage.setItem('ms_api',JSON.stringify(c)); }catch(e){}
+  return c;
+}
+function applyProvider(){
+  const prov=$('#provider').value;
+  try{ localStorage.setItem('ms_provider',prov); }catch(e){}
+  $('#wbModelWrap').style.display=prov==='wb'?'':'none';
+  $('#customWrap').style.display=prov==='custom'?'':'none';
+}
+function initProvider(){
+  let saved='wb';
+  try{ saved=localStorage.getItem('ms_provider')||'wb'; }catch(e){}
+  $('#provider').value=saved;
+  try{ const c=JSON.parse(localStorage.getItem('ms_api')||'{}');
+    if(c.base)$('#apiBase').value=c.base;
+    if(c.key)$('#apiKey').value=c.key;
+    if(c.model)$('#apiModel').value=c.model;
+  }catch(e){}
+  $('#provider').onchange=applyProvider;
+  applyProvider();
+  $('#apiTest').onclick=async()=>{
+    const c=readApi();
+    if(!c.base){ toast('请先填写 API 地址',true); return; }
+    $('#apiTest').textContent='查询中…';
+    try{
+      const r=await fetch(c.base+'/models',{headers:c.key?{'Authorization':'Bearer '+c.key}:{}});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      const ids=(d.data||d.models||[]).map(m=>m.id||m.name||'').filter(Boolean);
+      $('#apiModelList').innerHTML=ids.map(i=>'<option value="'+esc(i)+'">').join('');
+      if(ids.length) toast('拿到 '+ids.length+' 个模型，点模型名输入框可选');
+      else toast('接口未返回模型列表，请手动填写模型名',true);
+    }catch(e){
+      toast('查询失败：'+e.message+'——检查地址与 Key，或该接口是否允许浏览器跨域(CORS)',true);
+    }
+    $('#apiTest').textContent='↻ 查询模型列表';
+  };
+}
+
+/* ── 自定义 API 生成（OpenAI 兼容 /chat/completions，SSE 流式直连） ── */
+async function generateCustom(prompt){
+  const c=readApi();
+  if(!c.base||!c.model){ toast('请先填写 API 地址与模型名',true); return; }
+  if(!c.key) toast('未填 API Key——若接口需要鉴权会失败',true);
+
+  setGenUI(true); LAST_RESULT.html=''; LAST_RESULT.notes='';
+  $('#genModal').classList.add('show');
+  $('#genFrame').srcdoc='<!doctype html><html><body style="background:#0d1017;display:grid;place-items:center;height:100vh;color:#5b6478;font:14px system-ui">AI 正在组装页面…</body></html>';
+  $('#notes').textContent='等待生成…';
+  $('#genStatus').textContent='直连 '+c.base+' · 等待响应';
+  $('#genMsg').textContent='';
+
+  const controller=new AbortController(); state.controller=controller;
+  let content=''; let lastPaint=0; let painted=false; let lastData=performance.now();
+  const watchdog=setInterval(()=>{
+    if(performance.now()-lastData>60000){
+      controller.abort(); state.watchdogFired=true;
+      clearInterval(watchdog);
+    }
+  },5000);
+  try{
+    const res=await fetch(c.base+'/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',...(c.key?{'Authorization':'Bearer '+c.key}:{})},
+      body:JSON.stringify({model:c.model,stream:true,messages:[
+        {role:'system',content:'你是「动效组装专家」，严格按用户消息中的执行步骤与输出格式完成任务，输出语言为简体中文。'},
+        {role:'user',content:prompt},
+      ]}),
+      signal:controller.signal,
+    });
+    if(!res.ok){
+      let msg='HTTP '+res.status;
+      try{ const j=await res.json(); msg=j.error?.message||j.message||msg; }catch(e){}
+      throw new Error(msg);
+    }
+    const reader=res.body.getReader(); const dec=new TextDecoder(); let buf='';
+    while(true){
+      const {done,value}=await reader.read(); if(done) break;
+      lastData=performance.now();
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n'); buf=lines.pop();
+      for(const line of lines){
+        const s=line.trim();
+        if(!s.startsWith('data:')) continue;
+        const payload=s.slice(5).trim();
+        if(payload==='[DONE]') continue;
+        let j; try{ j=JSON.parse(payload); }catch(e){ continue; }
+        const choice=j.choices&&j.choices[0];
+        const delta=choice&&choice.delta;
+        if(choice&&choice.finish_reason) $('#genStatus').textContent='完成（'+choice.finish_reason+'）';
+        if(delta){ lastData=performance.now(); if(delta.content) content+=delta.content; }
+        const now=performance.now();
+        if(now-lastPaint>700){
+          lastPaint=now;
+          const ex=extractHtml(content);
+          if(ex.html){ painted=true; $('#genFrame').srcdoc=ex.done?ex.html:ex.html+'</body></html>'; }
+          $('#genStatus').textContent='生成中 · 已输出 '+content.length+' 字';
+        }
+      }
+    }
+    const ex=extractHtml(content);
+    LAST_RESULT.html=ex.html.trim();
+    LAST_RESULT.notes=(ex.rest||'').trim()||'（AI 未附加说明）';
+    if(LAST_RESULT.html){ $('#genFrame').srcdoc=LAST_RESULT.html; }
+    else { $('#genFrame').srcdoc='<!doctype html><html><body style="background:#0d1017;color:#f07178;font:14px system-ui;padding:24px">未能从输出中提取 HTML 页面，请看右侧原始输出或重新生成。</body></html>'; }
+    $('#notes').textContent=LAST_RESULT.notes;
+    $('#genStatus').textContent='完成 · 自定义 API';
+    if(!painted) $('#genMsg').textContent='';
+    toast('生成完成 ✓');
+  }catch(err){
+    if(state.watchdogFired){ $('#genStatus').textContent='超时'; toast('模型 60 秒无响应已中止——请重试或换个模型',true); }
+    else if(err?.name==='AbortError'){ $('#genStatus').textContent='已中止'; }
+    else{
+      $('#genStatus').textContent='失败';
+      const m=err.message||'';
+      if(/Failed to fetch|NetworkError|load failed/i.test(m)) toast('连接失败：检查 API 地址是否正确、该接口是否允许浏览器直接跨域调用（CORS）',true);
+      else if(/401|403|authentication|unauthorized/i.test(m)) toast('鉴权失败：请检查 API Key 是否正确',true);
+      else if(/404/i.test(m)) toast('接口不存在：地址通常以 /v1 结尾，路径应为 {地址}/chat/completions',true);
+      else toast('生成失败：'+m,true);
+    }
+  }finally{
+    clearInterval(watchdog); state.watchdogFired=false;
+    setGenUI(false); state.controller=null;
+  }
+}
+
 /* ── 生成 ── */
 function extractHtml(text){
   const fence=text.indexOf('```html');
@@ -547,8 +696,10 @@ function setGenUI(busy){
 }
 async function generate(){
   if(state.generating) return;
-  if(!state.session){ showLogin(); return; }
   const prompt=buildPrompt(); if(!prompt) return;
+  /* 自定义 API 通道：无需 WorkBuddy 登录，浏览器直连用户自己的接口 */
+  if($('#provider').value==='custom') return generateCustom(prompt);
+  if(!state.session){ showLogin(); return; }
   const model=state.model||($('#model').value||'');
   if(!model){ toast('没有可用模型，请在控制台开启',true); return; }
 
@@ -649,6 +800,7 @@ async function afterAuth(){ loadModels(); }
 (async function boot(){
   if(!cloud){ showLogin('云服务 SDK 加载失败，请检查网络后刷新。'); return; }
   try{ await loadLibrary(); }catch(e){ toast('效果库加载失败：'+e.message,true); }
+  initProvider();
   await restoreAuth();
 })();
 </script>
